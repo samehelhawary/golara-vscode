@@ -83,3 +83,36 @@ export function samePath(a: string, b: string): boolean {
   const norm = (p: string) => (process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p))
   return norm(a) === norm(b)
 }
+
+/** The id VS Code's Markdown preview (and GitHub) gives a heading: "5. The routes" → 5-the-routes. */
+export function headingSlug(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-')
+}
+
+/**
+ * Where a page first mentions @name, outside code blocks first: the
+ * heading of that section and the line (from 1). Directive names are
+ * matched whole and ignoring case.
+ */
+export function findDirective(markdown: string, name: string): { heading: string; line: number } | undefined {
+  const re = new RegExp(`@${name.replace(/[^\w]/g, '')}(?![\\w])`, 'i')
+  let heading = ''
+  let fence = false
+  let inCode: { heading: string; line: number } | undefined
+  const lines = markdown.split(/\r?\n/)
+  for (const [i, l] of lines.entries()) {
+    if (/^\s*```/.test(l)) {
+      fence = !fence
+      continue
+    }
+    if (!fence && /^#{1,6}\s/.test(l)) heading = l.replace(/^#+\s*/, '').trim()
+    if (!re.test(l)) continue
+    if (!fence) return { heading, line: i + 1 }
+    inCode ??= { heading, line: i + 1 }
+  }
+  return inCode
+}

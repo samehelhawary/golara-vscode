@@ -54,3 +54,29 @@ test('groupOf and isInside', () => {
   assert.equal(isInside(path.resolve('/ab/c.go'), path.resolve('/a')), false)
   assert.equal(isInside(path.resolve('/a'), path.resolve('/a')), false)
 })
+
+import { headingSlug, findDirective } from '../src/parse.ts'
+
+test('headingSlug as the Markdown preview makes them', () => {
+  assert.equal(headingSlug('Route model binding'), 'route-model-binding')
+  assert.equal(headingSlug('5. The routes'), '5-the-routes')
+  assert.equal(headingSlug('`@foreach` and loop'), 'foreach-and-loop')
+  assert.equal(headingSlug('Views and Katana'), 'views-and-katana')
+})
+
+test('findDirective: prose before code, whole names, any case', () => {
+  const md = '# Views\n\n## A\n\n```\n@foreach(x as y)\n```\n\n## Loops\n\nUse `@foreach` or @forelse.\n\n## Csrf\n\n```\n@CSRF\n```\n'
+  assert.deepEqual(findDirective(md, 'foreach'), { heading: 'Loops', line: 11 })
+  assert.deepEqual(findDirective(md, 'forelse'), { heading: 'Loops', line: 11 })
+  assert.deepEqual(findDirective(md, 'csrf'), { heading: 'Csrf', line: 16 })
+  assert.equal(findDirective(md, 'for'), undefined)
+})
+
+const viewsPage = path.join(root, '..', 'golang-framework', 'site', 'content', 'basics', 'views.md')
+test('the real views page explains the common directives', { skip: !existsSync(viewsPage) && 'no framework checkout' }, async () => {
+  const md = (await import('node:fs')).readFileSync(viewsPage, 'utf8')
+  assert.equal(findDirective(md, 'foreach')?.heading, 'Loops')
+  for (const d of ['if', 'csrf', 'props', 'extends', 'section', 'yield', 'include', 'can', 'auth', 'error', 'method', 'push', 'stack']) {
+    assert.ok(findDirective(md, d), d)
+  }
+})

@@ -137,6 +137,17 @@
         "command": "golara.copyRouteName",
         "title": "Copy Route Name",
         "category": "Golara"
+      },
+      {
+        "command": "golara.searchDocs",
+        "title": "Search Docs",
+        "category": "Golara",
+        "icon": "$(book)"
+      },
+      {
+        "command": "golara.openDocs",
+        "title": "Open Docs Page",
+        "category": "Golara"
       }
     ],
     "configuration": {
@@ -238,6 +249,10 @@
         {
           "command": "golara.stopServe",
           "when": "golara.serving"
+        },
+        {
+          "command": "golara.openDocs",
+          "when": "false"
         }
       ]
     },

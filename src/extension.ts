@@ -6,6 +6,7 @@ import { golaraBinary, runGolara, golaraApps, isInside, runInOutput } from './pr
 import { make, gen, appCommand, MakeArgs } from './commands'
 import { registerServe, serveState } from './serve'
 import { registerRoutesView, RoutesView } from './routesView'
+import { registerDocs, forTests as docs } from './docs'
 
 export { golaraBinary, runGolara }
 
@@ -17,6 +18,7 @@ export interface Api {
   serveState: typeof serveState
   routesView: RoutesView
   genOnSave: () => Promise<void>
+  docs: typeof docs
 }
 
 let apps: Promise<string[]> | undefined
@@ -63,10 +65,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
     }),
   )
   registerServe(context, workspaceApps)
+  registerDocs(context)
   const routesView = registerRoutesView(context, () => client, workspaceApps)
   void workspaceApps()
   await start(context)
-  return { serveState, routesView, genOnSave: () => pendingGen ?? Promise.resolve() }
+  return { serveState, routesView, genOnSave: () => pendingGen ?? Promise.resolve(), docs }
 }
 
 let genTimer: NodeJS.Timeout | undefined

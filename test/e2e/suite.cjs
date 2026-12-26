@@ -136,6 +136,35 @@ function tests() {
       await until('the port to close', () => get(s.url).then(() => false, () => true))
     })
 
+    const docsTest = process.env.GOLARA_E2E_DOCS ? test : test.skip
+
+    docsTest('the hover of @foreach links to the docs, and the link opens their preview', async () => {
+      const { doc } = await open('ideas/index.katana.html')
+      const line = [...Array(doc.lineCount).keys()].find((i) => doc.lineAt(i).text.includes('@foreach'))
+      const col = doc.lineAt(line).text.indexOf('@foreach') + 2
+      const md = await until('a docs link', async () => {
+        const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, new vscode.Position(line, col))
+        const texts = hovers.flatMap((h) => h.contents.map((c) => (typeof c === 'string' ? c : c.value)))
+        return texts.find((t) => t.includes('Read the docs'))
+      }, 60000)
+      assert.match(md, /Views and Katana › Loops/)
+      const args = JSON.parse(decodeURIComponent(/command:golara\.openDocs\?([^)]+)\)/.exec(md)[1]))
+      await vscode.commands.executeCommand('golara.openDocs', ...args)
+      await until('the preview of views.md', () =>
+        vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /Preview views\.md/.test(t.label)),
+      )
+    })
+
+    docsTest('Search Docs finds a page and opens it', async () => {
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors')
+      await vscode.commands.executeCommand('golara.searchDocs', 'route model binding')
+      await new Promise((r) => setTimeout(r, 500))
+      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem')
+      await until('the preview of routing.md', () =>
+        vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /Preview routing\.md/.test(t.label)),
+      )
+    })
+
     test('hover explains a directive', async () => {
       const { doc } = await open('ideas/index.katana.html')
       const line = [...Array(doc.lineCount).keys()].find((i) => doc.lineAt(i).text.includes('@foreach'))

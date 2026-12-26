@@ -32,12 +32,20 @@ writeFileSync(path.join(views, 'zz_ideas_index.katana.go'), 'package views\n\n//
 // A stand-in application (test/fixtures/app): it answers route:list
 // --json and serves, and its go.mod requires the framework, replaced by
 // an empty module so nothing is downloaded.
+// The docs tests need the framework's docs: $GOLARA_FRAMEWORK or a
+// golang-framework checkout beside this repo, else they are skipped.
 cpSync(path.join(root, 'test', 'fixtures', 'app'), workspace, { recursive: true })
-mkdirSync(path.join(workspace, '.stub'))
-writeFileSync(path.join(workspace, '.stub', 'go.mod'), 'module github.com/samehelhawary/golara-framework\n\ngo 1.25\n')
+const framework = process.env.GOLARA_FRAMEWORK || path.join(root, '..', 'golang-framework')
+const hasDocs = existsSync(path.join(framework, 'site', 'content'))
+let replacement = './.stub'
+if (hasDocs) replacement = framework.replace(/\\/g, '/')
+else {
+  mkdirSync(path.join(workspace, '.stub'))
+  writeFileSync(path.join(workspace, '.stub', 'go.mod'), 'module github.com/samehelhawary/golara-framework\n\ngo 1.25\n')
+}
 writeFileSync(
   path.join(workspace, 'go.mod'),
-  'module example.com/app\n\ngo 1.25\n\nrequire github.com/samehelhawary/golara-framework v1.7.31\n\nreplace github.com/samehelhawary/golara-framework => ./.stub\n',
+  `module example.com/app\n\ngo 1.25\n\nrequire github.com/samehelhawary/golara-framework v1.7.31\n\nreplace github.com/samehelhawary/golara-framework => ${replacement}\n`,
 )
 const user = path.join(tmp, 'user', 'User')
 mkdirSync(user, { recursive: true })
@@ -51,5 +59,5 @@ await runTests({
   extensionDevelopmentPath: root,
   extensionTestsPath: path.join(root, 'test', 'e2e', 'suite.cjs'),
   launchArgs: [workspace, '--user-data-dir', path.join(tmp, 'user'), '--extensions-dir', path.join(tmp, 'ext'), '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'],
-  extensionTestsEnv: { GOLARA_E2E_VIEWS: views, GOWORK: 'off' },
+  extensionTestsEnv: { GOLARA_E2E_VIEWS: views, GOWORK: 'off', GOLARA_E2E_DOCS: hasDocs ? '1' : '' },
 })
