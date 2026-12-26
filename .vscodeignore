@@ -9,3 +9,4 @@ test/**
 tsconfig.json
 out/**/*.map
 *.vsix
+.vscode-test/**

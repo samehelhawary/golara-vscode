@@ -108,7 +108,8 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:e2e": "npm run build && node test/e2e/run.mjs",
     "package": "vsce package",
-    "vscode:prepublish": "npm run build"
+    "vscode:prepublish": "npm run build",
+    "test:e2e:download": "npm run build && node test/e2e/run.mjs --download"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
