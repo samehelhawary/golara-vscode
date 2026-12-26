@@ -1,0 +1,6 @@
+@props(active bool = false)
+@if(active)
+<a {{ attributes.Merge("class", "nav-link nav-link-active") }}>{{ slot }}</a>
+@else
+<a {{ attributes.Merge("class", "nav-link") }}>{{ slot }}</a>
+@endif

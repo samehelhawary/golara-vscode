@@ -1,0 +1,126 @@
+@use("idea/app/models")
+@props(idea *models.Idea = nil)
+@go(form := newIdeaModal(w, idea))
+<x-modal :name="form.Name" :title="form.Heading"
+    :show="hasErrors(w, `title`, `description`, `image`, `status`, `links`, `steps`)">
+    <form method="POST" action="{{ form.Action }}" enctype="multipart/form-data"
+        class="space-y-5 px-6 py-5"
+        data-test="{{ form.Name }}-form">
+        @csrf
+@if(form.Edit)
+        @method("PATCH")
+@endif
+        <x-forms.field name="title" label="Title" :value="form.Title" type="text" required
+            maxlength="255" placeholder="Run my first 10K" data-test="idea-title-input" />
+        <x-forms.field name="description" label="Description" :value="form.Description"
+            :textarea="true" placeholder="What is it, and why does it matter?" />
+        <div>
+            <label for="image" class="label">Featured Image</label>
+            <input id="image" type="file" name="image" accept="image/*"
+                class="input cursor-pointer text-muted file:mr-3 file:rounded-md file:border-0
+                    file:bg-canvas file:px-3 file:py-1 file:text-sm file:font-medium
+                    file:text-ink">
+            <x-input-error field="image" class="mt-2" />
+        </div>
+        <fieldset x-data="{ status: '{{ old("status", form.Status) }}' }">
+            <legend class="label">Status</legend>
+            <input type="hidden" name="status" :value="status">
+            <div class="grid grid-cols-3 gap-2">
+            @foreach(models.IdeaStatuses as s)
+                <button type="button" class="pill justify-center" @click="status = '{{ s }}'"
+                    :class="status === '{{ s }}' && 'pill-active'"
+                    :aria-pressed="status === '{{ s }}'">{{ s.Label() }}</button>
+            @endforeach
+            </div>
+            <x-input-error field="status" class="mt-2" />
+        </fieldset>
+        <fieldset x-data='{
+            newLink: "",
+            links: @json(old("links", form.Links)),
+            add() {
+                const v = this.newLink.trim()
+                if (v) this.links.push(v)
+                this.newLink = ""
+            },
+        }'>
+            <legend class="label">Links</legend>
+            <div class="flex gap-2">
+                <input type="text" inputmode="url" x-model="newLink"
+                    @keydown.enter.prevent="add()" class="input"
+                    placeholder="https://example.com" aria-label="New link">
+                <button type="button" @click="add()" class="btn btn-ghost px-3"
+                    aria-label="Add link">+</button>
+            </div>
+            <ul class="mt-3 space-y-2" x-show="links.length">
+                <template x-for="(link, index) in links" :key="index">
+                    <li class="flex items-center gap-2 rounded-lg border border-line bg-canvas
+                        px-3 py-2 text-sm">
+                        <input type="hidden" name="links[]" :value="link">
+                        <span class="min-w-0 flex-1 truncate" x-text="link"></span>
+                        <button type="button" @click="links.splice(index, 1)"
+                            aria-label="Remove link" class="text-muted hover:text-ink">
+                            <x-icons.x-mark />
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        @foreach(listErrors(w, "links") as message)
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
+        @endforeach
+        </fieldset>
+        <fieldset x-data='{
+            newStep: "",
+            steps: @json(old("steps", form.Steps)).map(s => ({
+                description: s.description,
+                completed: s.completed === true || s.completed === "1",
+            })),
+            add() {
+                const v = this.newStep.trim()
+                if (v) this.steps.push({ description: v, completed: false })
+                this.newStep = ""
+            },
+        }'>
+            <legend class="label">Actionable Steps</legend>
+            <div class="flex gap-2">
+                <input type="text" x-model="newStep" maxlength="255"
+                    @keydown.enter.prevent="add()" class="input"
+                    placeholder="Buy running shoes" aria-label="New step">
+                <button type="button" @click="add()" class="btn btn-ghost px-3"
+                    aria-label="Add step">+</button>
+            </div>
+            <ul class="mt-3 space-y-2" x-show="steps.length">
+                <template x-for="(step, index) in steps" :key="index">
+                    <li class="flex items-center gap-2 rounded-lg border border-line bg-canvas
+                        px-3 py-2 text-sm">
+                        <input type="hidden" :name="`steps[${index}][description]`"
+                            :value="step.description">
+                        <input type="hidden" :name="`steps[${index}][completed]`"
+                            :value="step.completed ? 1 : 0">
+                        <button type="button" role="checkbox" :aria-checked="step.completed"
+                            @click="step.completed = !step.completed"
+                            :aria-label="`Done: ${step.description}`"
+                            class="grid h-5 w-5 shrink-0 place-items-center rounded-md border"
+                            :class="step.completed ? 'border-brand bg-brand text-white'
+                                : 'border-line'">
+                            <x-icons.check class="h-3.5 w-3.5" x-show="step.completed" />
+                        </button>
+                        <span class="min-w-0 flex-1 truncate" x-text="step.description"
+                            :class="step.completed && 'text-muted line-through'"></span>
+                        <button type="button" @click="steps.splice(index, 1)"
+                            aria-label="Remove step" class="text-muted hover:text-ink">
+                            <x-icons.x-mark />
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        @foreach(listErrors(w, "steps") as message)
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
+        @endforeach
+        </fieldset>
+        <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn btn-ghost"
+                @click="$dispatch('close-modal', '{{ form.Name }}')">Cancel</button>
+            <button type="submit" class="btn btn-primary">{{ form.Submit }}</button>
+        </div>
+    </form>
+</x-modal>

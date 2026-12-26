@@ -1,0 +1,10 @@
+@props(active bool = false, count int64 = 0)
+@if(active)
+<a {{ attributes.Merge("class", "pill pill-active") }} aria-current="page">
+    {{ slot }} <span class="pill-count">{{ count }}</span>
+</a>
+@else
+<a {{ attributes.Merge("class", "pill") }}>
+    {{ slot }} <span class="pill-count">{{ count }}</span>
+</a>
+@endif

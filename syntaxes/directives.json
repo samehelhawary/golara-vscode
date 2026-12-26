@@ -1,0 +1,781 @@
+[
+  {
+    "name": "append",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "auth",
+    "kind": "block",
+    "args": "optional",
+    "end": "endauth",
+    "branches": [
+      "elseauth",
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "aware",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "bool",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "break",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "can",
+    "kind": "block",
+    "args": "required",
+    "end": "endcan",
+    "branches": [
+      "elsecan",
+      "elsecannot",
+      "elsecanany",
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "canany",
+    "kind": "block",
+    "args": "required",
+    "end": "endcanany",
+    "branches": [
+      "elsecan",
+      "elsecannot",
+      "elsecanany",
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "cannot",
+    "kind": "block",
+    "args": "required",
+    "end": "endcannot",
+    "branches": [
+      "elsecan",
+      "elsecannot",
+      "elsecanany",
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "case",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "checked",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "choice",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "class",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "component",
+    "kind": "block",
+    "args": "required",
+    "end": "endcomponent"
+  },
+  {
+    "name": "componentFirst",
+    "kind": "block",
+    "args": "required",
+    "end": "endComponentFirst"
+  },
+  {
+    "name": "context",
+    "kind": "block",
+    "args": "required",
+    "end": "endcontext",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "continue",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "csrf",
+    "kind": "inline",
+    "args": "none"
+  },
+  {
+    "name": "data",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "dd",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "default",
+    "kind": "branch",
+    "args": "none"
+  },
+  {
+    "name": "disabled",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "dump",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "each",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "else",
+    "kind": "branch",
+    "args": "none"
+  },
+  {
+    "name": "elsePush",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "elsePushIf",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "elseauth",
+    "kind": "branch",
+    "args": "optional"
+  },
+  {
+    "name": "elsecan",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "elsecanany",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "elsecannot",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "elseguest",
+    "kind": "branch",
+    "args": "optional"
+  },
+  {
+    "name": "elseif",
+    "kind": "branch",
+    "args": "required"
+  },
+  {
+    "name": "empty",
+    "kind": "block",
+    "args": "optional",
+    "end": "endempty",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "endComponentFirst",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endPrependOnce",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endPushIf",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endPushOnce",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endauth",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endcan",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endcanany",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endcannot",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endcomponent",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endcontext",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endempty",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endenv",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "enderror",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endfeature",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endfeatureany",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endfor",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endforeach",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endforelse",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endfragment",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endgo",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endguest",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endif",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endisset",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endlang",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endonce",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endprepend",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endproduction",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endpush",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endsection",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endsession",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endslot",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endswitch",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endunless",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endverbatim",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "endwhile",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "env",
+    "kind": "block",
+    "args": "required",
+    "end": "endenv",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "error",
+    "kind": "block",
+    "args": "required",
+    "end": "enderror",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "extends",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "extendsFirst",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "feature",
+    "kind": "block",
+    "args": "required",
+    "end": "endfeature",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "featureany",
+    "kind": "block",
+    "args": "required",
+    "end": "endfeatureany",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "fonts",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "for",
+    "kind": "block",
+    "args": "required",
+    "end": "endfor"
+  },
+  {
+    "name": "foreach",
+    "kind": "block",
+    "args": "required",
+    "end": "endforeach"
+  },
+  {
+    "name": "forelse",
+    "kind": "block",
+    "args": "required",
+    "end": "endforelse",
+    "branches": [
+      "empty"
+    ]
+  },
+  {
+    "name": "fragment",
+    "kind": "block",
+    "args": "required",
+    "end": "endfragment"
+  },
+  {
+    "name": "go",
+    "kind": "block",
+    "args": "optional",
+    "end": "endgo",
+    "rawBody": true
+  },
+  {
+    "name": "guest",
+    "kind": "block",
+    "args": "optional",
+    "end": "endguest",
+    "branches": [
+      "elseguest",
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "hasSection",
+    "kind": "block",
+    "args": "required",
+    "end": "endif",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "hasStack",
+    "kind": "block",
+    "args": "required",
+    "end": "endif",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "if",
+    "kind": "block",
+    "args": "required",
+    "end": "endif",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "include",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "includeFirst",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "includeIf",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "includeIsolated",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "includeUnless",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "includeWhen",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "inject",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "isset",
+    "kind": "block",
+    "args": "required",
+    "end": "endisset",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "js",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "json",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "lang",
+    "kind": "block",
+    "args": "optional",
+    "end": "endlang"
+  },
+  {
+    "name": "method",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "once",
+    "kind": "block",
+    "args": "optional",
+    "end": "endonce"
+  },
+  {
+    "name": "overwrite",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "parent",
+    "kind": "inline",
+    "args": "none"
+  },
+  {
+    "name": "php",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "prepend",
+    "kind": "block",
+    "args": "required",
+    "end": "endprepend"
+  },
+  {
+    "name": "prependOnce",
+    "kind": "block",
+    "args": "required",
+    "end": "endPrependOnce"
+  },
+  {
+    "name": "production",
+    "kind": "block",
+    "args": "none",
+    "end": "endproduction",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "props",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "push",
+    "kind": "block",
+    "args": "required",
+    "end": "endpush"
+  },
+  {
+    "name": "pushIf",
+    "kind": "block",
+    "args": "required",
+    "end": "endPushIf",
+    "branches": [
+      "elsePushIf",
+      "elsePush"
+    ]
+  },
+  {
+    "name": "pushOnce",
+    "kind": "block",
+    "args": "required",
+    "end": "endPushOnce"
+  },
+  {
+    "name": "readonly",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "required",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "section",
+    "kind": "block",
+    "args": "required",
+    "end": "endsection",
+    "ends": [
+      "stop",
+      "show",
+      "append",
+      "overwrite"
+    ]
+  },
+  {
+    "name": "sectionMissing",
+    "kind": "block",
+    "args": "required",
+    "end": "endif",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "selected",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "session",
+    "kind": "block",
+    "args": "required",
+    "end": "endsession",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "show",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "slot",
+    "kind": "block",
+    "args": "required",
+    "end": "endslot"
+  },
+  {
+    "name": "stack",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "stop",
+    "kind": "end",
+    "args": "none"
+  },
+  {
+    "name": "style",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "switch",
+    "kind": "block",
+    "args": "required",
+    "end": "endswitch",
+    "branches": [
+      "case",
+      "default"
+    ]
+  },
+  {
+    "name": "unless",
+    "kind": "block",
+    "args": "required",
+    "end": "endunless",
+    "branches": [
+      "elseif",
+      "else"
+    ]
+  },
+  {
+    "name": "unset",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "use",
+    "kind": "inline",
+    "args": "required"
+  },
+  {
+    "name": "verbatim",
+    "kind": "block",
+    "args": "none",
+    "end": "endverbatim",
+    "rawBody": true
+  },
+  {
+    "name": "vite",
+    "kind": "inline",
+    "args": "optional"
+  },
+  {
+    "name": "viteReactRefresh",
+    "kind": "inline",
+    "args": "none"
+  },
+  {
+    "name": "while",
+    "kind": "block",
+    "args": "required",
+    "end": "endwhile"
+  },
+  {
+    "name": "yield",
+    "kind": "inline",
+    "args": "required"
+  }
+]

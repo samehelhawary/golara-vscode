@@ -1,0 +1,91 @@
+{
+  "name": "golara",
+  "displayName": "Golara",
+  "description": "Katana templates and tools for Golara, the Go web framework modelled on Laravel.",
+  "version": "0.1.0",
+  "publisher": "samehelhawary",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "golara",
+    "katana",
+    "go",
+    "golang",
+    "laravel",
+    "blade",
+    "templates"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "katana",
+        "aliases": [
+          "Katana",
+          "katana"
+        ],
+        "extensions": [
+          ".katana.html"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icon.png",
+          "dark": "./icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "katana",
+        "scopeName": "text.html.katana",
+        "path": "./syntaxes/katana.tmLanguage.json",
+        "embeddedLanguages": {
+          "source.go": "go",
+          "source.css": "css",
+          "source.js": "javascript"
+        }
+      },
+      {
+        "scopeName": "katana.injection",
+        "path": "./syntaxes/katana.injection.tmLanguage.json",
+        "injectTo": [
+          "text.html.katana"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.expression.katana": "go",
+          "meta.embedded.block.go.katana": "go"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "katana",
+        "path": "./snippets/katana.json"
+      }
+    ],
+    "configurationDefaults": {
+      "emmet.includeLanguages": {
+        "katana": "html"
+      },
+      "[katana]": {
+        "editor.autoClosingBrackets": "always"
+      }
+    }
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "package": "vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}

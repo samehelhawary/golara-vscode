@@ -1,0 +1,123 @@
+{
+  "comments": {
+    "blockComment": [
+      "{{--",
+      "--}}"
+    ]
+  },
+  "brackets": [
+    [
+      "{{",
+      "}}"
+    ],
+    [
+      "{!!",
+      "!!}"
+    ],
+    [
+      "<!--",
+      "-->"
+    ],
+    [
+      "<",
+      ">"
+    ],
+    [
+      "{",
+      "}"
+    ],
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "{{--",
+      "close": " --}}"
+    },
+    {
+      "open": "{!!",
+      "close": " !!}"
+    },
+    {
+      "open": "{",
+      "close": "}"
+    },
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "\"",
+      "close": "\"",
+      "notIn": [
+        "string"
+      ]
+    },
+    {
+      "open": "'",
+      "close": "'",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    },
+    {
+      "open": "`",
+      "close": "`",
+      "notIn": [
+        "string"
+      ]
+    },
+    {
+      "open": "<!--",
+      "close": "-->",
+      "notIn": [
+        "comment",
+        "string"
+      ]
+    }
+  ],
+  "surroundingPairs": [
+    [
+      "\"",
+      "\""
+    ],
+    [
+      "'",
+      "'"
+    ],
+    [
+      "{",
+      "}"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "(",
+      ")"
+    ],
+    [
+      "<",
+      ">"
+    ]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(@(componentFirst|sectionMissing|prependOnce|featureany|hasSection|production|component|fragment|hasStack|pushOnce|context|feature|foreach|forelse|prepend|section|session|canany|cannot|pushIf|switch|unless|empty|error|guest|isset|while|auth|lang|once|push|slot|can|env|for|if)\\b|<!--\\s*#region\\b)",
+      "end": "^\\s*(@(endComponentFirst|endPrependOnce|endfeatureany|endproduction|endcomponent|endfragment|endPushOnce|endcontext|endfeature|endforeach|endforelse|endprepend|endsection|endsession|endcanany|endcannot|endPushIf|endswitch|endunless|overwrite|endempty|enderror|endguest|endisset|endwhile|endauth|endlang|endonce|endpush|endslot|append|endcan|endenv|endfor|endif|show|stop)\\b|<!--\\s*#endregion\\b)"
+    }
+  },
+  "wordPattern": "(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\$\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\s]+)"
+}

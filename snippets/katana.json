@@ -1,0 +1,150 @@
+{
+  "if": {
+    "prefix": "@if",
+    "body": ["@if(${1:condition})", "\t$0", "@endif"],
+    "description": "@if … @endif"
+  },
+  "if-else": {
+    "prefix": "@ifelse",
+    "body": ["@if(${1:condition})", "\t$2", "@else", "\t$0", "@endif"],
+    "description": "@if … @else … @endif"
+  },
+  "unless": {
+    "prefix": "@unless",
+    "body": ["@unless(${1:condition})", "\t$0", "@endunless"],
+    "description": "@unless … @endunless"
+  },
+  "foreach": {
+    "prefix": "@foreach",
+    "body": ["@foreach(${1:ideas} as ${2:idea})", "\t$0", "@endforeach"],
+    "description": "@foreach(list as item) … @endforeach"
+  },
+  "forelse": {
+    "prefix": "@forelse",
+    "body": ["@forelse(${1:ideas} as ${2:idea})", "\t$3", "@empty", "\t$0", "@endforelse"],
+    "description": "@forelse … @empty … @endforelse"
+  },
+  "for": {
+    "prefix": "@for",
+    "body": ["@for(${1:i := 0}; ${2:i < 10}; ${3:i++})", "\t$0", "@endfor"],
+    "description": "@for(init; cond; post) … @endfor"
+  },
+  "while": {
+    "prefix": "@while",
+    "body": ["@while(${1:condition})", "\t$0", "@endwhile"],
+    "description": "@while … @endwhile"
+  },
+  "switch": {
+    "prefix": "@switch",
+    "body": ["@switch(${1:value})", "\t@case(${2:1})", "\t\t$3", "\t\t@break", "\t@default", "\t\t$0", "@endswitch"],
+    "description": "@switch … @case … @default … @endswitch"
+  },
+  "isset": {
+    "prefix": "@isset",
+    "body": ["@isset(${1:value})", "\t$0", "@endisset"],
+    "description": "@isset … @endisset"
+  },
+  "props": {
+    "prefix": "@props",
+    "body": ["@props(${1:title string}${2:, ${3:active bool = false}})"],
+    "description": "@props: a component's typed props, with defaults"
+  },
+  "auth": {
+    "prefix": "@auth",
+    "body": ["@auth", "\t$0", "@endauth"],
+    "description": "@auth … @endauth: only for a signed-in user"
+  },
+  "guest": {
+    "prefix": "@guest",
+    "body": ["@guest", "\t$0", "@endguest"],
+    "description": "@guest … @endguest: only for a guest"
+  },
+  "can": {
+    "prefix": "@can",
+    "body": ["@can(\"${1:update}\", ${2:idea})", "\t$0", "@endcan"],
+    "description": "@can(ability, model) … @endcan"
+  },
+  "error": {
+    "prefix": "@error",
+    "body": ["@error(\"${1:field}\")", "\t<p class=\"${2:text-error}\">{{ message }}</p>", "@enderror"],
+    "description": "@error(field) … @enderror: the field's validation message"
+  },
+  "csrf": {
+    "prefix": "@csrf",
+    "body": ["@csrf"],
+    "description": "@csrf: the hidden CSRF token field"
+  },
+  "method": {
+    "prefix": "@method",
+    "body": ["@method(\"${1|PATCH,PUT,DELETE|}\")"],
+    "description": "@method: the hidden _method field"
+  },
+  "form": {
+    "prefix": "kform",
+    "body": [
+      "<form method=\"POST\" action=\"{{ route(\"${1:ideas.store}\") }}\">",
+      "\t@csrf",
+      "\t$0",
+      "</form>"
+    ],
+    "description": "A form with its CSRF field"
+  },
+  "section": {
+    "prefix": "@section",
+    "body": ["@section(\"${1:content}\")", "\t$0", "@endsection"],
+    "description": "@section … @endsection"
+  },
+  "push": {
+    "prefix": "@push",
+    "body": ["@push(\"${1:scripts}\")", "\t$0", "@endpush"],
+    "description": "@push … @endpush"
+  },
+  "verbatim": {
+    "prefix": "@verbatim",
+    "body": ["@verbatim", "\t$0", "@endverbatim"],
+    "description": "@verbatim … @endverbatim: raw text, no Katana"
+  },
+  "echo": {
+    "prefix": "{{",
+    "body": ["{{ ${1:value} }}"],
+    "description": "{{ value }}: escaped echo"
+  },
+  "raw-echo": {
+    "prefix": "{!!",
+    "body": ["{!! ${1:html} !!}"],
+    "description": "{!! html !!}: raw echo, not escaped"
+  },
+  "comment": {
+    "prefix": "{{--",
+    "body": ["{{-- ${1:comment} --}}"],
+    "description": "{{-- comment --}}: left out of the output"
+  },
+  "component": {
+    "prefix": "x-",
+    "body": ["<x-${1:name} ${2::title=\"${3:value}\"}>", "\t$0", "</x-$1>"],
+    "description": "A component tag with a bound prop"
+  },
+  "component-self-closing": {
+    "prefix": "x-/",
+    "body": ["<x-${1:name} ${2::title=\"${3:value}\"} />"],
+    "description": "A self-closing component tag"
+  },
+  "slot": {
+    "prefix": "x-slot",
+    "body": ["<x-slot:${1:name}>", "\t$0", "</x-slot>"],
+    "description": "A named slot"
+  },
+  "layout": {
+    "prefix": "klayout",
+    "body": [
+      "<x-${1:layouts.app}>",
+      "\t<x-slot:header>",
+      "\t\t<h1 class=\"text-xl font-semibold\">${2:Title}</h1>",
+      "\t</x-slot>",
+      "",
+      "\t$0",
+      "</x-$1>"
+    ],
+    "description": "A page in a layout component"
+  }
+}

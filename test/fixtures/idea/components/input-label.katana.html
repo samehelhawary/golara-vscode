@@ -1,0 +1,4 @@
+@props(value string = "")
+<label {{ attributes.Merge("class", "label") }}>
+    @if(value != ""){{ value }}@else{{ slot }}@endif
+</label>

@@ -1,0 +1,13 @@
+@use("idea/app/models")
+@props(status models.IdeaStatus)
+@switch(status)
+@case(models.IdeaStatusPending)
+<span class="badge badge-pending shrink-0">{{ status.Label() }}</span>
+@break
+@case(models.IdeaStatusInProgress)
+<span class="badge badge-in_progress shrink-0">{{ status.Label() }}</span>
+@break
+@case(models.IdeaStatusCompleted)
+<span class="badge badge-completed shrink-0">{{ status.Label() }}</span>
+@break
+@endswitch

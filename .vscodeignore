@@ -1,0 +1,7 @@
+.dev/**
+.git/**
+.gitignore
+node_modules/**
+scripts/**
+test/**
+*.vsix

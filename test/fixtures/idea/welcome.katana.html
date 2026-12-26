@@ -1,0 +1,21 @@
+@extends("layouts.app")
+@section("content")
+<div class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+    <x-application-logo class="mx-auto h-14 w-14 text-brand" />
+    <h1 class="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">
+        Every idea, one step at a time.
+    </h1>
+    <p class="mx-auto mt-4 max-w-xl text-lg text-balance text-muted">
+        Write your ideas down, break them into steps, and tick them off as you go.
+    </p>
+    <div class="mt-8 flex justify-center gap-3">
+@guest
+        <a href="{{ route("register") }}" class="btn btn-primary">Create an account</a>
+        <a href="{{ route("login") }}" class="btn btn-ghost">Sign In</a>
+@endguest
+@auth
+        <a href="{{ route("ideas.index") }}" class="btn btn-primary">Go to your ideas</a>
+@endauth
+    </div>
+</div>
+@endsection
