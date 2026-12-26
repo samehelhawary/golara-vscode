@@ -25,9 +25,19 @@ Files named `*.katana.html` open as **Katana**:
 | `x-`, `x-/`, `x-slot`, `klayout` | a component, a slot, a page in a layout |
 | `@section`, `@push`, `@verbatim`, `{{`, `{!!`, `{{--` | the rest |
 
+## The language server
+
+With a `golara` that has the `lsp` command (set `golara.path`, or put it on `PATH`), Katana files also get:
+
+- **Errors while you type**, from Golara's own compiler: an unclosed `@if(`, a stray `@endforeach`, an unknown `<x-component>`, a wrong prop. Every template of the app is checked with the unsaved buffers, so a broken component shows on the page that uses it too.
+- **Completion** of directives after `@`, components after `<x-`, a component's props inside its tag, and view names in `view("…")`, `@include("…")` and `@extends("…")`.
+- **Hover** on a directive (what it does, an example, what closes it) and on a component tag (its file and its props, with types and defaults).
+
+`Golara: Restart Language Server` restarts it; `golara.languageServer.enable` turns it off.
+
 ## Coming next
 
-Template errors while you type, completion of directives, components, views and routes, go to definition, Golara commands, a Routes view, and the docs in the editor. These come from `golara lsp`, a language server built on Golara's own Katana compiler.
+Go to definition for views, components and routes; Golara commands, a Routes view and `serve --watch`; the docs in the editor.
 
 ## Development
 
@@ -35,6 +45,7 @@ Template errors while you type, completion of directives, components, views and 
 npm install
 npm run sync      # rebuild the grammar from `golara lsp --directives`
 npm test          # grammar tests with VS Code's own HTML and Go grammars
+npm run test:e2e  # the extension in VS Code, talking to golara lsp
 npm run package   # golara-0.1.0.vsix
 ```
 
