@@ -189,6 +189,32 @@ function tests() {
       const text = hovers.flatMap((h) => h.contents.map((c) => c.value ?? String(c))).join('\n')
       assert.match(text, /\*\*@foreach\*\*/)
     })
+
+    test('Migrate runs the application\'s migrate in its root', async () => {
+      const marker = path.join(app, 'migrate.ran')
+      const ended = new Promise((resolve) => {
+        const sub = vscode.tasks.onDidEndTaskProcess((e) => {
+          if (e.execution.task.name === 'migrate') {
+            sub.dispose()
+            resolve(e.exitCode)
+          }
+        })
+      })
+      await vscode.commands.executeCommand('golara.migrate')
+      assert.equal(await ended, 0)
+      assert.ok(fs.existsSync(marker), 'migrate ran in the app root')
+    })
+
+    // Last: its dialog is left open.
+    test('Fresh Migrate asks first, and runs nothing without an answer', async () => {
+      let started = false
+      const sub = vscode.tasks.onDidStartTask(() => (started = true))
+      void vscode.commands.executeCommand('golara.migrateFresh')
+      await new Promise((r) => setTimeout(r, 3000))
+      sub.dispose()
+      assert.equal(started, false)
+      assert.equal(fs.existsSync(path.join(app, 'migrate-fresh.ran')), false)
+    })
   })
 }
 

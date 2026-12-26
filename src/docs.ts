@@ -187,7 +187,7 @@ export function registerDocs(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand('golara.searchDocs', (q?: string) => searchDocs(q)),
     vscode.commands.registerCommand('golara.openDocs', openDocs),
-    vscode.languages.registerHoverProvider({ language: 'katana' }, hover),
+    vscode.languages.registerHoverProvider({ scheme: 'file', language: 'katana' }, hover),
     // Another version of the framework may have other docs.
     vscode.workspace.onDidSaveTextDocument((d) => {
       if (d.fileName.endsWith('go.mod')) directiveLinks.clear()

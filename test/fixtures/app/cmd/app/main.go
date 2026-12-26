@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 )
 
 func main() {
@@ -15,6 +16,16 @@ func main() {
 		fmt.Println(`[{"domain":null,"method":"GET|HEAD","uri":"/","name":"home","action":"Closure","definition":"routes/web.go:4"},` +
 			`{"domain":null,"method":"GET|HEAD","uri":"/profile","name":"profile.edit","action":"ProfileController.Edit","definition":"routes/web.go:4"},` +
 			`{"domain":null,"method":"POST","uri":"/ideas","name":null,"action":"IdeaController.Store","definition":"routes/web.go:4"}]`)
+		return
+	}
+	// migrate and migrate:fresh leave a file in the app root, for the tests
+	// to see that they ran.
+	if len(args) > 0 && (args[0] == "migrate" || args[0] == "migrate:fresh") {
+		if err := os.WriteFile(strings.ReplaceAll(args[0], ":", "-")+".ran", nil, 0o600); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println("   INFO  Nothing to migrate.")
 		return
 	}
 	if len(args) > 0 && args[0] == "serve" {

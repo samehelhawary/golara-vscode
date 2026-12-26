@@ -2,9 +2,9 @@
 // --download, a VS Code test build), with a fresh
 // profile (no user settings or extensions) and a workspace made from
 // test/fixtures/idea. golara is $GOLARA, else .dev/golara(.exe).
-import { runTests } from '@vscode/test-electron'
+import { runTests, downloadAndUnzipVSCode } from '@vscode/test-electron'
 import { cpSync, mkdirSync, writeFileSync, existsSync, mkdtempSync, readdirSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,15 +53,39 @@ writeFileSync(
 )
 const user = path.join(tmp, 'user', 'User')
 mkdirSync(user, { recursive: true })
-writeFileSync(path.join(user, 'settings.json'), JSON.stringify({ 'golara.path': golara, 'golara.serve.port': 18123, 'workbench.startupEditor': 'none', 'extensions.autoUpdate': false }))
+// --untrusted: the workspace opens in restricted mode (suite-untrusted.cjs),
+// and sets a golara.path of its own that must be ignored.
+const untrusted = process.argv.includes('--untrusted')
+const settings = { 'golara.path': golara, 'golara.serve.port': 18123, 'workbench.startupEditor': 'none', 'extensions.autoUpdate': false }
+if (untrusted) {
+  Object.assign(settings, { 'security.workspace.trust.enabled': true, 'security.workspace.trust.startupPrompt': 'never', 'security.workspace.trust.banner': 'never' })
+  mkdirSync(path.join(workspace, '.vscode'))
+  writeFileSync(path.join(workspace, '.vscode', 'settings.json'), JSON.stringify({ 'golara.path': path.join(workspace, 'not-golara.exe') }))
+}
+writeFileSync(path.join(user, 'settings.json'), JSON.stringify(settings))
 
 // --download: a separate VS Code test build in .vscode-test (from
 // Microsoft's update server), instead of the installed one.
 const download = process.argv.includes('--download')
-await runTests({
-  ...(download ? { version: 'stable' } : { vscodeExecutablePath: codeExecutable() }),
-  extensionDevelopmentPath: root,
-  extensionTestsPath: path.join(root, 'test', 'e2e', 'suite.cjs'),
-  launchArgs: [workspace, '--user-data-dir', path.join(tmp, 'user'), '--extensions-dir', path.join(tmp, 'ext'), '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'],
-  extensionTestsEnv: { GOLARA_E2E_VIEWS: views, GOWORK: 'off', GOFLAGS: '-mod=mod', GOLARA_E2E_DOCS: hasDocs ? '1' : '' },
-})
+const env = { GOLARA_E2E_VIEWS: views, GOWORK: 'off', GOFLAGS: '-mod=mod', GOLARA_E2E_DOCS: hasDocs ? '1' : '' }
+const launchArgs = [workspace, '--user-data-dir', path.join(tmp, 'user'), '--extensions-dir', path.join(tmp, 'ext'), '--skip-welcome', '--skip-release-notes']
+if (!untrusted) {
+  await runTests({
+    ...(download ? { version: 'stable' } : { vscodeExecutablePath: codeExecutable() }),
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.join(root, 'test', 'e2e', 'suite.cjs'),
+    launchArgs,
+    extensionTestsEnv: env,
+  })
+} else {
+  // runTests always adds --disable-workspace-trust, so VS Code is
+  // started here with the same arguments, without it.
+  const exe = download ? await downloadAndUnzipVSCode('stable') : codeExecutable()
+  const args = [...launchArgs, '--no-sandbox', '--disable-gpu-sandbox', '--disable-updates',
+    `--extensionTestsPath=${path.join(root, 'test', 'e2e', 'suite-untrusted.cjs')}`, `--extensionDevelopmentPath=${root}`]
+  const code = await new Promise((resolve) => {
+    const p = spawn(exe, args, { env: { ...process.env, ...env }, stdio: 'inherit' })
+    p.on('close', resolve)
+  })
+  if (code !== 0) throw new Error(`untrusted tests failed: exit ${code}`)
+}
