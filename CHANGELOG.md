@@ -8,5 +8,6 @@
 - With `golara lsp`: the compiler's errors while you type, completion of directives, components, props and view names, and hover on directives and components.
 - Go to definition of views, components and routes (from templates and Go), route-name completion, and Golara: Open Generated Go. Routes are read from route:list in trusted workspaces only.
 - Golara: Make… (every make: command with its options), Generate…, Migrate, Fresh Migrate, Run App Command…; Serve (watch) with its URL in the status bar; the Golara Routes view; gen views on save; golara tasks.
-- Golara: Search Docs, with the pages of the framework version in go.mod in the Markdown preview, and "Read the docs" on the hover of directives.
+- Typed completion in the Go code of a template: the fields and methods of a value, the members of a package, and the names in scope.
+- Golara: Search Docs, with the pages of the framework version in go.mod in the Markdown preview, and "Read the docs" on the hover of every directive, to its entry in the directive reference.
 - Comment toggling, bracket matching and folding of directive blocks; Emmet in Katana files.

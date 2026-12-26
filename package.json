@@ -334,7 +334,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In an untrusted workspace Golara does not run your application (serve, tests, app commands, route listing) and ignores golara.path from the workspace.",
+      "description": "In an untrusted workspace Golara does not run your application (serve, tests, app commands, route listing, type-checking for completion) and ignores golara.path from the workspace.",
       "restrictedConfigurations": [
         "golara.path"
       ]

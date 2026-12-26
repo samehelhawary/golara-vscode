@@ -147,12 +147,25 @@ function tests() {
         const texts = hovers.flatMap((h) => h.contents.map((c) => (typeof c === 'string' ? c : c.value)))
         return texts.find((t) => t.includes('Read the docs'))
       }, 60000)
-      assert.match(md, /Views and Katana › Loops/)
+      assert.match(md, /Katana directive reference › @foreach/)
       const args = JSON.parse(decodeURIComponent(/command:golara\.openDocs\?([^)]+)\)/.exec(md)[1]))
       await vscode.commands.executeCommand('golara.openDocs', ...args)
-      await until('the preview of views.md', () =>
-        vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /Preview views\.md/.test(t.label)),
+      await until('the preview of katana-directives.md', () =>
+        vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /Preview katana-directives\.md/.test(t.label)),
       )
+    })
+
+    docsTest('the Go code of a template completes from its types', async () => {
+      const file = path.join(views, 'ideas', 'typed.katana.html')
+      fs.writeFileSync(file, '@use("example.com/app/app/models")\n@props(idea *models.Idea)\n<h1>{{ idea.Title }}</h1>\n')
+      const { doc } = await open('ideas/typed.katana.html')
+      const col = doc.lineAt(2).text.indexOf('idea.') + 'idea.'.length
+      const labels = await until('typed completion', async () => {
+        const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(2, col), '.')
+        const ls = list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label))
+        return ls.includes('Title') && ls
+      }, 90000)
+      for (const want of ['ID', 'Title', 'Summary']) assert.ok(labels.includes(want), `${want} in ${labels}`)
     })
 
     docsTest('Search Docs finds a page and opens it', async () => {

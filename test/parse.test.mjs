@@ -55,7 +55,7 @@ test('groupOf and isInside', () => {
   assert.equal(isInside(path.resolve('/a'), path.resolve('/a')), false)
 })
 
-import { headingSlug, findDirective, directiveCandidates } from '../src/parse.ts'
+import { headingSlug, findDirective, findHeading, directiveCandidates } from '../src/parse.ts'
 
 test('headingSlug as the Markdown preview makes them', () => {
   assert.equal(headingSlug('Route model binding'), 'route-model-binding')
@@ -79,6 +79,35 @@ test('the real views page explains the common directives', { skip: !existsSync(v
   for (const d of ['if', 'csrf', 'props', 'extends', 'section', 'yield', 'include', 'can', 'auth', 'error', 'method', 'push', 'stack']) {
     assert.ok(findDirective(md, d), d)
   }
+})
+
+test('findHeading: the first heading naming the directive', () => {
+  const md = '# R\n\n### @switch\n\n`@break` ends a case.\n\n```\n### @x\n```\n\n### @break and @continue\n'
+  assert.deepEqual(findHeading(md, 'break'), { heading: '@break and @continue', line: 11 })
+  assert.deepEqual(findHeading(md, 'continue')?.heading, '@break and @continue')
+  assert.equal(findHeading(md, 'x'), undefined)
+  assert.equal(findHeading(md, 'swit'), undefined)
+})
+
+const referencePage = path.join(root, '..', 'golang-framework', 'site', 'content', 'basics', 'katana-directives.md')
+test('the real directive reference links every directive', { skip: !existsSync(referencePage) && 'no framework checkout' }, async () => {
+  const md = (await import('node:fs')).readFileSync(referencePage, 'utf8')
+  const link = (name) => {
+    for (const n of directiveCandidates(name)) {
+      const at = findHeading(md, n) ?? findDirective(md, n)
+      if (at) return at.heading
+    }
+  }
+  const directives = JSON.parse(help('lsp', '--directives'))
+  assert.equal(directives.length > 100, true)
+  for (const d of directives) assert.ok(link(d.name), d.name)
+  assert.equal(link('break'), '@break and @continue')
+  assert.equal(link('endif'), '@if')
+  assert.equal(link('elsePush'), '@pushIf')
+  assert.equal(link('endComponentFirst'), '@componentFirst')
+  assert.equal(link('stop'), '@section')
+  assert.equal(link('includeWhen'), '@includeIf, @includeWhen and @includeUnless')
+  assert.equal(link('dd'), '@dump and @dd')
 })
 
 test('directiveCandidates: a closer or a branch also looks up its opener', () => {

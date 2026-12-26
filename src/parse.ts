@@ -117,6 +117,17 @@ export function findDirective(markdown: string, name: string): { heading: string
   return inCode
 }
 
+/** The first heading that names a directive (### @push and @prepend), outside code. */
+export function findHeading(markdown: string, name: string): { heading: string; line: number } | undefined {
+  const re = new RegExp(`@${name.replace(/[^\w]/g, '')}(?![\\w])`, 'i')
+  let fence = false
+  for (const [i, l] of markdown.split(/\r?\n/).entries()) {
+    if (/^\s*```/.test(l)) fence = !fence
+    else if (!fence && /^#{1,6}\s/.test(l) && re.test(l)) return { heading: l.replace(/^#+\s*/, '').trim(), line: i + 1 }
+  }
+  return undefined
+}
+
 /** The names to look up for a directive: itself, then its opener (@endcan, @elsecan → can). */
 export function directiveCandidates(name: string): string[] {
   const out = [name]
