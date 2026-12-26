@@ -5,6 +5,23 @@ const Mocha = require('mocha')
 const vscode = require('vscode')
 
 const views = process.env.GOLARA_E2E_VIEWS
+const app = path.dirname(path.dirname(views))
+const fs = require('node:fs')
+const http = require('node:http')
+
+async function api() {
+  return vscode.extensions.getExtension('samehelhawary.golara').activate()
+}
+
+function get(url) {
+  return new Promise((resolve, reject) => {
+    http.get(url, (res) => {
+      let body = ''
+      res.on('data', (c) => (body += c))
+      res.on('end', () => resolve(body))
+    }).on('error', reject)
+  })
+}
 
 async function until(what, fn, ms = 20000) {
   const end = Date.now() + ms
@@ -29,7 +46,7 @@ async function open(rel) {
 
 function tests() {
   suite('golara', function () {
-    this.timeout(60000)
+    this.timeout(120000)
 
     test('a template is Katana', async () => {
       const { doc } = await open('ideas/index.katana.html')
@@ -81,6 +98,42 @@ function tests() {
       await open('ideas/index.katana.html')
       await vscode.commands.executeCommand('golara.openGeneratedGo')
       await until('the generated file', () => vscode.window.activeTextEditor?.document.fileName.endsWith('zz_ideas_index.katana.go'))
+    })
+
+    test('the Routes view lists the routes, each with its line', async () => {
+      const { routesView } = await api()
+      await routesView.refresh()
+      const routes = routesView.routes(app)
+      assert.ok(routes, 'no routes for ' + app)
+      const edit = routes.find((r) => r.name === 'profile.edit')
+      assert.ok(edit, JSON.stringify(routes))
+      assert.ok(vscode.Uri.parse(edit.file).fsPath.endsWith(path.join('routes', 'web.go')), edit.file)
+      assert.equal(edit.line, 4)
+      assert.ok(routes.some((r) => !r.name && r.uri === '/ideas'), 'an unnamed route')
+    })
+
+    test('make:view creates the template and opens it; saving it generates its Go', async () => {
+      const files = await vscode.commands.executeCommand('golara.make', { command: 'make:view', name: 'greeting', options: [] })
+      const file = path.join(views, 'greeting.katana.html')
+      const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
+      assert.ok(files.length === 1 && same(files[0], file), JSON.stringify(files))
+      assert.ok(same(vscode.window.activeTextEditor.document.fileName, file), vscode.window.activeTextEditor.document.fileName)
+      const editor = vscode.window.activeTextEditor
+      await editor.edit((e) => e.insert(new vscode.Position(0, 0), '<p>{{ "hi" }}</p>\n'))
+      await editor.document.save()
+      await (await api()).genOnSave()
+      await until('zz_greeting.katana.go', () => fs.existsSync(path.join(views, 'zz_greeting.katana.go')))
+    })
+
+    test('serve runs the application and the status bar has its URL; stop stops it', async () => {
+      const { serveState } = await api()
+      await vscode.commands.executeCommand('golara.serve')
+      const s = await until('the server', () => serveState().url && serveState(), 90000)
+      assert.equal(s.url, 'http://127.0.0.1:18123')
+      assert.equal(await get(s.url), 'fake app')
+      await vscode.commands.executeCommand('golara.stopServe')
+      await until('serve to stop', () => !serveState().running)
+      await until('the port to close', () => get(s.url).then(() => false, () => true))
     })
 
     test('hover explains a directive', async () => {

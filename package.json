@@ -11,7 +11,8 @@
   },
   "categories": [
     "Programming Languages",
-    "Snippets"
+    "Snippets",
+    "Other"
   ],
   "keywords": [
     "golara",
@@ -88,6 +89,54 @@
         "title": "Open Generated Go",
         "category": "Golara",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "golara.make",
+        "title": "Make…",
+        "category": "Golara"
+      },
+      {
+        "command": "golara.gen",
+        "title": "Generate…",
+        "category": "Golara"
+      },
+      {
+        "command": "golara.appCommand",
+        "title": "Run App Command…",
+        "category": "Golara"
+      },
+      {
+        "command": "golara.migrate",
+        "title": "Migrate",
+        "category": "Golara"
+      },
+      {
+        "command": "golara.migrateFresh",
+        "title": "Fresh Migrate (drops every table)",
+        "category": "Golara"
+      },
+      {
+        "command": "golara.serve",
+        "title": "Serve (watch)",
+        "category": "Golara",
+        "icon": "$(play)"
+      },
+      {
+        "command": "golara.stopServe",
+        "title": "Stop Serving",
+        "category": "Golara",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "golara.refreshRoutes",
+        "title": "Refresh Routes",
+        "category": "Golara",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "golara.copyRouteName",
+        "title": "Copy Route Name",
+        "category": "Golara"
       }
     ],
     "configuration": {
@@ -103,6 +152,18 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Start `golara lsp` for Katana templates: errors while you type, completion and hover."
+        },
+        "golara.genViewsOnSave": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Run `golara gen views` when a Katana template is saved, unless Golara: Serve (watch) is running (it regenerates them itself)."
+        },
+        "golara.serve.port": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535,
+          "markdownDescription": "The port for Golara: Serve (watch): passed as `-- serve --port=N`. 0: the application's own (8000)."
         }
       }
     },
@@ -114,13 +175,115 @@
           "group": "navigation"
         }
       ],
+      "view/title": [
+        {
+          "command": "golara.refreshRoutes",
+          "when": "view == golara.routes",
+          "group": "navigation"
+        },
+        {
+          "command": "golara.serve",
+          "when": "view == golara.routes && !golara.serving",
+          "group": "navigation"
+        },
+        {
+          "command": "golara.stopServe",
+          "when": "view == golara.routes && golara.serving",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "golara.copyRouteName",
+          "when": "view == golara.routes && viewItem == golaraNamedRoute"
+        }
+      ],
       "commandPalette": [
         {
           "command": "golara.openGeneratedGo",
           "when": "editorLangId == katana"
+        },
+        {
+          "command": "golara.copyRouteName",
+          "when": "false"
+        },
+        {
+          "command": "golara.make",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.gen",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.appCommand",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.migrate",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.migrateFresh",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.serve",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.refreshRoutes",
+          "when": "golara.hasApp"
+        },
+        {
+          "command": "golara.stopServe",
+          "when": "golara.serving"
         }
       ]
-    }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "golara.routes",
+          "name": "Golara Routes",
+          "when": "golara.hasApp",
+          "icon": "icon.png"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "golara.routes",
+        "contents": "No routes yet.\n[Refresh Routes](command:golara.refreshRoutes)"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "golara",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "serve",
+              "test",
+              "gen views",
+              "app"
+            ],
+            "description": "serve: golara serve ./cmd/app --watch; test: go test ./...; gen views: golara gen views; app: go run ./cmd/app with args"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For app: the console command and its arguments"
+          }
+        }
+      }
+    ]
   },
   "scripts": {
     "sync": "node scripts/sync.mjs",
@@ -149,12 +312,14 @@
   },
   "main": "./out/extension.js",
   "activationEvents": [
-    "onLanguage:katana"
+    "onLanguage:katana",
+    "workspaceContains:cmd/app/main.go",
+    "workspaceContains:*/cmd/app/main.go"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In an untrusted workspace, Golara does not run your application (to list its routes) and ignores golara.path from the workspace.",
+      "description": "In an untrusted workspace Golara does not run your application (serve, tests, app commands, route listing) and ignores golara.path from the workspace.",
       "restrictedConfigurations": [
         "golara.path"
       ]

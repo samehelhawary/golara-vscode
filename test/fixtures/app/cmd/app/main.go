@@ -1,0 +1,33 @@
+// A stand-in for a Golara application: route:list --json and serve.
+package main
+
+import (
+	"flag"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+)
+
+func main() {
+	args := os.Args[1:]
+	if len(args) > 0 && args[0] == "route:list" {
+		fmt.Println(`[{"domain":null,"method":"GET|HEAD","uri":"/","name":"home","action":"Closure","definition":"routes/web.go:4"},` +
+			`{"domain":null,"method":"GET|HEAD","uri":"/profile","name":"profile.edit","action":"ProfileController.Edit","definition":"routes/web.go:4"},` +
+			`{"domain":null,"method":"POST","uri":"/ideas","name":null,"action":"IdeaController.Store","definition":"routes/web.go:4"}]`)
+		return
+	}
+	if len(args) > 0 && args[0] == "serve" {
+		args = args[1:]
+	}
+	fs := flag.NewFlagSet("serve", flag.ExitOnError)
+	port := fs.String("port", "8000", "")
+	_ = fs.Parse(args)
+	ln, err := net.Listen("tcp", "127.0.0.1:"+*port)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Printf("\n   INFO  Server running on [http://%s].\n\n", ln.Addr())
+	_ = http.Serve(ln, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "fake app") }))
+}

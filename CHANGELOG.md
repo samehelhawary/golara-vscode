@@ -7,4 +7,5 @@
 - Snippets for the common directives, forms, components, slots and layouts.
 - With `golara lsp`: the compiler's errors while you type, completion of directives, components, props and view names, and hover on directives and components.
 - Go to definition of views, components and routes (from templates and Go), route-name completion, and Golara: Open Generated Go. Routes are read from route:list in trusted workspaces only.
+- Golara: Make… (every make: command with its options), Generate…, Migrate, Fresh Migrate, Run App Command…; Serve (watch) with its URL in the status bar; the Golara Routes view; gen views on save; golara tasks.
 - Comment toggling, bracket matching and folding of directive blocks; Emmet in Katana files.

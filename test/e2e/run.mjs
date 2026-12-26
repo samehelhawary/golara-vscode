@@ -29,10 +29,19 @@ mkdirSync(views, { recursive: true })
 cpSync(path.join(root, 'test', 'fixtures', 'idea'), views, { recursive: true })
 writeFileSync(path.join(views, 'helpers.go'), 'package views\n')
 writeFileSync(path.join(views, 'zz_ideas_index.katana.go'), 'package views\n\n// generated\n')
-writeFileSync(path.join(workspace, 'go.mod'), 'module example.com/app\n\ngo 1.25\n')
+// A stand-in application (test/fixtures/app): it answers route:list
+// --json and serves, and its go.mod requires the framework, replaced by
+// an empty module so nothing is downloaded.
+cpSync(path.join(root, 'test', 'fixtures', 'app'), workspace, { recursive: true })
+mkdirSync(path.join(workspace, '.stub'))
+writeFileSync(path.join(workspace, '.stub', 'go.mod'), 'module github.com/samehelhawary/golara-framework\n\ngo 1.25\n')
+writeFileSync(
+  path.join(workspace, 'go.mod'),
+  'module example.com/app\n\ngo 1.25\n\nrequire github.com/samehelhawary/golara-framework v1.7.31\n\nreplace github.com/samehelhawary/golara-framework => ./.stub\n',
+)
 const user = path.join(tmp, 'user', 'User')
 mkdirSync(user, { recursive: true })
-writeFileSync(path.join(user, 'settings.json'), JSON.stringify({ 'golara.path': golara, 'workbench.startupEditor': 'none', 'extensions.autoUpdate': false }))
+writeFileSync(path.join(user, 'settings.json'), JSON.stringify({ 'golara.path': golara, 'golara.serve.port': 18123, 'workbench.startupEditor': 'none', 'extensions.autoUpdate': false }))
 
 // --download: a separate VS Code test build in .vscode-test (from
 // Microsoft's update server), instead of the installed one.
@@ -42,5 +51,5 @@ await runTests({
   extensionDevelopmentPath: root,
   extensionTestsPath: path.join(root, 'test', 'e2e', 'suite.cjs'),
   launchArgs: [workspace, '--user-data-dir', path.join(tmp, 'user'), '--extensions-dir', path.join(tmp, 'ext'), '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'],
-  extensionTestsEnv: { GOLARA_E2E_VIEWS: views },
+  extensionTestsEnv: { GOLARA_E2E_VIEWS: views, GOWORK: 'off' },
 })
