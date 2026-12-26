@@ -82,6 +82,12 @@
         "command": "golara.restartLanguageServer",
         "title": "Restart Language Server",
         "category": "Golara"
+      },
+      {
+        "command": "golara.openGeneratedGo",
+        "title": "Open Generated Go",
+        "category": "Golara",
+        "icon": "$(go-to-file)"
       }
     ],
     "configuration": {
@@ -99,6 +105,21 @@
           "markdownDescription": "Start `golara lsp` for Katana templates: errors while you type, completion and hover."
         }
       }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "golara.openGeneratedGo",
+          "when": "editorLangId == katana",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "golara.openGeneratedGo",
+          "when": "editorLangId == katana"
+        }
+      ]
     }
   },
   "scripts": {
@@ -129,5 +150,14 @@
   "main": "./out/extension.js",
   "activationEvents": [
     "onLanguage:katana"
-  ]
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In an untrusted workspace, Golara does not run your application (to list its routes) and ignores golara.path from the workspace.",
+      "restrictedConfigurations": [
+        "golara.path"
+      ]
+    }
+  }
 }

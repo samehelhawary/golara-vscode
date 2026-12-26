@@ -37,7 +37,7 @@ With a `golara` that has the `lsp` command (set `golara.path`, or put it on `PAT
 
 ## Coming next
 
-Go to definition for views, components and routes; Golara commands, a Routes view and `serve --watch`; the docs in the editor.
+Golara commands, a Routes view and `serve --watch`; the docs in the editor.
 
 ## Development
 

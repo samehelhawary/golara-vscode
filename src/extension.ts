@@ -14,6 +14,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await stop()
       await start(context)
     }),
+    vscode.commands.registerCommand('golara.openGeneratedGo', openGeneratedGo),
+    // Trust lets the server run the application (to list its routes).
+    vscode.workspace.onDidGrantWorkspaceTrust(async () => {
+      await stop()
+      await start(context)
+    }),
     vscode.workspace.onDidChangeConfiguration(async (e) => {
       if (e.affectsConfiguration('golara.path') || e.affectsConfiguration('golara.languageServer.enable')) {
         await stop()
@@ -60,7 +66,13 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     debug: { command: bin, args: ['lsp'], transport: TransportKind.stdio },
   }
   const clientOptions: LanguageClientOptions = {
-    documentSelector: [{ scheme: 'file', language: 'katana' }],
+    // Go files too: view and route names in strings, views.IdeasIndex.
+    documentSelector: [
+      { scheme: 'file', language: 'katana' },
+      { scheme: 'file', language: 'go' },
+    ],
+    // The server runs the application only in a trusted workspace.
+    initializationOptions: { runApp: vscode.workspace.isTrusted },
     outputChannel: output,
   }
   client = new LanguageClient('golara', 'Golara', serverOptions, clientOptions)
@@ -72,6 +84,26 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     output.appendLine(`Could not start ${bin} lsp: ${(err as Error).message}`)
     client = undefined
   }
+}
+
+/** Opens the zz_*.katana.go golara gen views wrote for the template. */
+async function openGeneratedGo(): Promise<void> {
+  const editor = vscode.window.activeTextEditor
+  if (!editor || editor.document.languageId !== 'katana') {
+    void vscode.window.showInformationMessage('Open a Katana template first.')
+    return
+  }
+  if (!client) {
+    void vscode.window.showWarningMessage('The Golara language server is not running.')
+    return
+  }
+  const res = await client.sendRequest<{ uri: string; exists: boolean } | null>('golara/generatedFile', { uri: editor.document.uri.toString() })
+  if (!res) return
+  if (!res.exists) {
+    void vscode.window.showInformationMessage('This template has no generated Go yet: run golara gen views.')
+    return
+  }
+  await vscode.window.showTextDocument(vscode.Uri.parse(res.uri), { preview: true })
 }
 
 async function stop(): Promise<void> {

@@ -65,6 +65,24 @@ function tests() {
       await vscode.commands.executeCommand('workbench.action.files.revert')
     })
 
+    test('go to definition of a component', async () => {
+      const { doc } = await open('ideas/index.katana.html')
+      const line = [...Array(doc.lineCount).keys()].find((i) => doc.lineAt(i).text.includes('<x-idea.card'))
+      const col = doc.lineAt(line).text.indexOf('<x-idea.card') + 5
+      const locs = await until('a definition', async () => {
+        const l = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, new vscode.Position(line, col))
+        return l.length > 0 && l
+      })
+      const target = (locs[0].targetUri ?? locs[0].uri).fsPath
+      assert.ok(target.endsWith(path.join('components', 'idea', 'card.katana.html')), target)
+    })
+
+    test('open generated Go', async () => {
+      await open('ideas/index.katana.html')
+      await vscode.commands.executeCommand('golara.openGeneratedGo')
+      await until('the generated file', () => vscode.window.activeTextEditor?.document.fileName.endsWith('zz_ideas_index.katana.go'))
+    })
+
     test('hover explains a directive', async () => {
       const { doc } = await open('ideas/index.katana.html')
       const line = [...Array(doc.lineCount).keys()].find((i) => doc.lineAt(i).text.includes('@foreach'))
