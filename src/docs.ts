@@ -4,7 +4,7 @@
 // as golara docs finds them in the Go module cache.
 import * as vscode from 'vscode'
 import { runGolara, golaraApps, isInside } from './project'
-import { findDirective, headingSlug } from './parse'
+import { findDirective, headingSlug, directiveCandidates } from './parse'
 
 interface DocLine {
   text: string
@@ -142,8 +142,10 @@ function directiveLink(cwd: string | undefined, name: string) {
     link = (async () => {
       // The Katana page first; else the best match of a search.
       const views = await docsJSON<Page>(['basics/views'], cwd).catch(() => undefined)
-      const at = views && findDirective(views.markdown, name)
-      if (views && at) return { file: views.file, heading: at.heading, page: views.title }
+      for (const n of directiveCandidates(name)) {
+        const at = views && findDirective(views.markdown, n)
+        if (views && at) return { file: views.file, heading: at.heading, page: views.title }
+      }
       const found = await docsJSON<{ results: SearchResult[] }>(['--search', `@${name}`], cwd).catch(() => undefined)
       const top = found?.results[0]
       if (!top) return undefined

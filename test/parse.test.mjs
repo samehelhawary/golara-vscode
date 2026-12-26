@@ -55,7 +55,7 @@ test('groupOf and isInside', () => {
   assert.equal(isInside(path.resolve('/a'), path.resolve('/a')), false)
 })
 
-import { headingSlug, findDirective } from '../src/parse.ts'
+import { headingSlug, findDirective, directiveCandidates } from '../src/parse.ts'
 
 test('headingSlug as the Markdown preview makes them', () => {
   assert.equal(headingSlug('Route model binding'), 'route-model-binding')
@@ -79,4 +79,11 @@ test('the real views page explains the common directives', { skip: !existsSync(v
   for (const d of ['if', 'csrf', 'props', 'extends', 'section', 'yield', 'include', 'can', 'auth', 'error', 'method', 'push', 'stack']) {
     assert.ok(findDirective(md, d), d)
   }
+})
+
+test('directiveCandidates: a closer or a branch also looks up its opener', () => {
+  assert.deepEqual(directiveCandidates('endcanany'), ['endcanany', 'canany'])
+  assert.deepEqual(directiveCandidates('elsePushIf'), ['elsePushIf', 'pushIf'])
+  assert.deepEqual(directiveCandidates('foreach'), ['foreach'])
+  assert.deepEqual(directiveCandidates('else'), ['else'])
 })

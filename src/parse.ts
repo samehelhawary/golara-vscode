@@ -116,3 +116,11 @@ export function findDirective(markdown: string, name: string): { heading: string
   }
   return inCode
 }
+
+/** The names to look up for a directive: itself, then its opener (@endcan, @elsecan → can). */
+export function directiveCandidates(name: string): string[] {
+  const out = [name]
+  const base = name.replace(/^(end|else)/i, '')
+  if (base && base !== name) out.push(base.charAt(0).toLowerCase() + base.slice(1))
+  return out
+}
