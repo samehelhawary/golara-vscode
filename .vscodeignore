@@ -1,7 +1,11 @@
 .dev/**
 .git/**
 .gitignore
+.gitattributes
 node_modules/**
 scripts/**
+src/**
 test/**
+tsconfig.json
+out/**/*.map
 *.vsix

@@ -76,16 +76,57 @@
       "[katana]": {
         "editor.autoClosingBrackets": "always"
       }
+    },
+    "commands": [
+      {
+        "command": "golara.restartLanguageServer",
+        "title": "Restart Language Server",
+        "category": "Golara"
+      }
+    ],
+    "configuration": {
+      "title": "Golara",
+      "properties": {
+        "golara.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The `golara` binary. Empty: `golara` on `PATH`.",
+          "scope": "machine-overridable"
+        },
+        "golara.languageServer.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Start `golara lsp` for Katana templates: errors while you type, completion and hover."
+        }
+      }
     }
   },
   "scripts": {
     "sync": "node scripts/sync.mjs",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js --minify --sourcemap",
+    "typecheck": "tsc -p .",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "package": "vsce package --allow-missing-repository"
+    "test:e2e": "npm run build && node test/e2e/run.mjs",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.2",
+    "mocha": "^10.8.2",
+    "typescript": "^5.9.3",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.2.0"
-  }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:katana"
+  ]
 }
