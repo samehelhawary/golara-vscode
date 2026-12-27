@@ -27,10 +27,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - name: The released golara, for the tests that ask it
+      - name: The released golara and its docs, for the tests that ask them
         run: |
           GOBIN="$RUNNER_TEMP/bin" go install github.com/samehelhawary/golara-framework/cmd/golara@latest
           echo "GOLARA=$RUNNER_TEMP/bin/golara" >> "$GITHUB_ENV"
+          # Its docs pages, from the module the install downloaded.
+          echo "GOLARA_FRAMEWORK=$(go list -m -f '{{.Dir}}' github.com/samehelhawary/golara-framework@latest)" >> "$GITHUB_ENV"
       - run: npm ci
       - name: VS Code's own HTML and Go grammars, for the grammar tests
         run: |

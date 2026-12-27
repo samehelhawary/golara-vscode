@@ -72,7 +72,9 @@ test('findDirective: prose before code, whole names, any case', () => {
   assert.equal(findDirective(md, 'for'), undefined)
 })
 
-const viewsPage = path.join(root, '..', 'golang-framework', 'site', 'content', 'basics', 'views.md')
+// The framework's pages: $GOLARA_FRAMEWORK, else a checkout beside this repo.
+const framework = process.env.GOLARA_FRAMEWORK || path.join(root, '..', 'golang-framework')
+const viewsPage = path.join(framework, 'site', 'content', 'basics', 'views.md')
 test('the real views page explains the common directives', { skip: !existsSync(viewsPage) && 'no framework checkout' }, async () => {
   const md = (await import('node:fs')).readFileSync(viewsPage, 'utf8')
   assert.equal(findDirective(md, 'foreach')?.heading, 'Loops')
@@ -89,7 +91,7 @@ test('findHeading: the first heading naming the directive', () => {
   assert.equal(findHeading(md, 'swit'), undefined)
 })
 
-const referencePage = path.join(root, '..', 'golang-framework', 'site', 'content', 'basics', 'katana-directives.md')
+const referencePage = path.join(framework, 'site', 'content', 'basics', 'katana-directives.md')
 test('the real directive reference links every directive', { skip: !existsSync(referencePage) && 'no framework checkout' }, async () => {
   const md = (await import('node:fs')).readFileSync(referencePage, 'utf8')
   const link = (name) => {
