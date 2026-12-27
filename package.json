@@ -5,6 +5,14 @@
   "version": "0.1.0",
   "publisher": "samehelhawary",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/samehelhawary/golara-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/samehelhawary/golara-vscode/issues"
+  },
+  "homepage": "https://github.com/samehelhawary/golara-vscode#readme",
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.90.0"
