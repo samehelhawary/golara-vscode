@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a version tag (v0.1.0) checks that the versions agree, runs the tests, packages
+# the extension and attaches the VSIX to a draft GitHub release. Publishing that release
+# sends the package to the extension stores (publish.yml).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: github.ref_type == 'tag'
+        run: node scripts/check-versions.mjs "$GITHUB_REF_NAME"
+      - if: github.ref_type != 'tag'
+        run: node scripts/check-versions.mjs
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: The released golara, for the tests that ask it
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/samehelhawary/golara-framework/cmd/golara@latest
+          echo "GOLARA=$RUNNER_TEMP/bin/golara" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: VS Code's own HTML and Go grammars, for the grammar tests
+        run: |
+          node -e "require('@vscode/test-electron').downloadAndUnzipVSCode('stable').then((exe) => console.log('VSCODE_EXTENSIONS=' + require('node:path').join(require('node:path').dirname(exe), 'resources/app/extensions')))" | tail -1 >> "$GITHUB_ENV"
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package the extension
+        run: |
+          npx @vscode/vsce@4.1.1 package
+          mkdir -p dist
+          cp *.vsix dist/
+      - if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: dist/*
