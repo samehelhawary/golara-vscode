@@ -306,6 +306,7 @@
     "typecheck": "tsc -p .",
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:e2e": "npm run build && node test/e2e/run.mjs",
+    "test:e2e:fresh": "node test/e2e/run-fresh.mjs",
     "test:e2e:untrusted": "npm run build && node test/e2e/run.mjs --untrusted",
     "package": "vsce package",
     "vscode:prepublish": "npm run build",
