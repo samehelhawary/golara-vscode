@@ -27,7 +27,7 @@ Files named `*.katana.html` open as **Katana**:
 
 ## The language server
 
-With a `golara` that has the `lsp` command (set `golara.path`, or put it on `PATH`), Katana files also get:
+With `golara` v1.7.32 or later on `PATH` (`go install github.com/samehelhawary/golara-framework/cmd/golara@latest`), or set in `golara.path`, Katana files also get:
 
 - **Errors while you type**, from Golara's own compiler: an unclosed `@if(`, a stray `@endforeach`, an unknown `<x-component>`, a wrong prop. Every template of the app is checked with the unsaved buffers, so a broken component shows on the page that uses it too.
 - **Completion** of directives after `@`, components after `<x-`, a component's props inside its tag, view names in `view("…")`, `@include("…")` and `@extends("…")`, and route names in `route("…")`.
