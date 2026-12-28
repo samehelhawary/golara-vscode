@@ -3,7 +3,7 @@
 import * as vscode from 'vscode'
 import { spawn, execFile } from 'node:child_process'
 import path from 'node:path'
-import { isInside } from './parse'
+import { isInside, isDockCompose, dockAppPort, serviceNames } from './parse'
 
 export { isInside }
 
@@ -17,9 +17,9 @@ export function golaraBinary(): string {
 }
 
 /** Runs golara with args and returns its standard output. */
-export function runGolara(args: string[], cwd?: string): Promise<string> {
+export function runGolara(args: string[], cwd?: string, timeout = 0): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(golaraBinary(), args, { cwd, maxBuffer: 16 << 20, windowsHide: true }, (err, stdout, stderr) => {
+    execFile(golaraBinary(), args, { cwd, maxBuffer: 16 << 20, windowsHide: true, timeout }, (err, stdout, stderr) => {
       if (err) reject(new Error(stderr.trim() || stdout.trim() || err.message))
       else resolve(stdout)
     })
@@ -91,4 +91,49 @@ export function runInOutput(output: vscode.OutputChannel, args: string[], cwd: s
     })
     p.on('close', (code) => resolve({ code: code ?? -1, out }))
   })
+}
+
+const composeFiles = ['compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-compose.yml']
+
+async function readText(file: string): Promise<string | undefined> {
+  try {
+    return new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.file(file)))
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Whether the application runs in golara dock: its compose file was
+ * written by golara dock:install, and golara.dock is not off. Its
+ * .env then names services (DB_HOST=mysql) only Docker resolves, so
+ * application commands run in the app container.
+ */
+export async function usesDock(root: string): Promise<boolean> {
+  if (vscode.workspace.getConfiguration('golara').get<string>('dock', 'auto') === 'off') return false
+  for (const name of composeFiles) {
+    const text = await readText(path.join(root, name))
+    if (text !== undefined) return isDockCompose(text)
+  }
+  return false
+}
+
+/** The application's address in golara dock: localhost and APP_PORT from .env. */
+export async function dockUrl(root: string): Promise<string> {
+  return `http://localhost:${dockAppPort((await readText(path.join(root, '.env'))) ?? '')}`
+}
+
+/** Whether golara dock's app container is running (golara dock ps). */
+export async function dockRunning(root: string): Promise<boolean> {
+  try {
+    return serviceNames(await runGolara(['dock', 'ps', '--services', '--status', 'running'], root, 15000)).includes('app')
+  } catch {
+    return false
+  }
+}
+
+/** The command line of an application command: in the app container with golara dock, else go run. */
+export async function appCommandLine(root: string, args: string[]): Promise<{ command: string; args: string[] }> {
+  if (await usesDock(root)) return { command: golaraBinary(), args: ['dock', 'app', ...args] }
+  return { command: 'go', args: ['run', './cmd/app', ...args] }
 }

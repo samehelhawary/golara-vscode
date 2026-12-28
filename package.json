@@ -2,7 +2,7 @@
   "name": "golara",
   "displayName": "Golara",
   "description": "Katana templates and tools for Golara, the Go web framework modelled on Laravel.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "samehelhawary",
   "license": "MIT",
   "repository": {
@@ -176,6 +176,19 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Run `golara gen views` when a Katana template is saved, unless Golara: Serve (watch) is running (it regenerates them itself)."
+        },
+        "golara.dock": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Use golara dock when the application's compose.yaml was written by golara dock:install",
+            "Never: run everything on this machine"
+          ],
+          "default": "auto",
+          "markdownDescription": "For an application in `golara dock`: Migrate, Run App Command… and the test task run in the app container (`golara dock app …`, `golara dock test`), Serve runs `golara dock up -d`, and gen on save is left to the container's watcher while it runs."
         },
         "golara.serve.port": {
           "type": "number",

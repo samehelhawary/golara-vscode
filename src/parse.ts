@@ -135,3 +135,23 @@ export function directiveCandidates(name: string): string[] {
   if (base && base !== name) out.push(base.charAt(0).toLowerCase() + base.slice(1))
   return out
 }
+
+/**
+ * Whether a compose file is golara dock's: written by golara dock:install,
+ * whose app service builds ./docker/dev.
+ */
+export function isDockCompose(text: string): boolean {
+  return /golara dock:install/.test(text) || /^\s*context:\s*\.\/docker\/dev\s*$/m.test(text)
+}
+
+/** The application's port on the host in golara dock: APP_PORT in .env, else 8000. */
+export function dockAppPort(env: string): number {
+  const m = /^\s*APP_PORT\s*=\s*["']?(\d+)/m.exec(env)
+  const port = m ? Number(m[1]) : 8000
+  return port > 0 && port < 65536 ? port : 8000
+}
+
+/** The service names golara dock ps --services prints, one a line. */
+export function serviceNames(out: string): string[] {
+  return out.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+}

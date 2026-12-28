@@ -54,6 +54,17 @@ From the Command Palette, under **Golara:**
 
 **Golara: Serve (watch)** runs `golara serve ./cmd/app --watch` in a terminal of its own. It rebuilds on save, and the status bar shows the address once the server is up. Clicking it opens the app in the browser, and **Golara: Stop Serving** stops it. `golara.serve.port` picks the port.
 
+## golara dock
+
+An application in [golara dock](https://samehelhawary.github.io/golara-framework/getting-started/dock/) runs in Docker, and its `.env` names services such as `DB_HOST=mysql` that only Docker resolves. When the application's `compose.yaml` was written by `golara dock:install`:
+
+- **Migrate**, **Fresh Migrate** and **Run App Command…** run `golara dock app …` in the app container.
+- The **test** task runs `golara dock test`.
+- **Serve (watch)** runs `golara dock up -d`: the app container already serves with `--watch`. The status bar shows `localhost` and `APP_PORT` from `.env`, and **Stop Serving** runs `golara dock stop`. Containers already running when VS Code opens are shown too.
+- **Gen on save** is left to the container's watcher while the app container runs.
+
+The language server, completion, the Routes view and the docs work as they do without Docker: they need only the files. `golara.dock` set to `off` runs everything on this machine.
+
 ## Routes
 
 The **Golara Routes** view in the Explorer lists every route, grouped by its first path segment, with its method, URI, name and action. Clicking a route opens the line that registered it, and the context menu copies its name. The view refreshes when a file under `routes/` is saved. The routes come from `go run ./cmd/app route:list --json`.
@@ -70,6 +81,7 @@ The **Golara Routes** view in the Explorer lists every route, grouped by its fir
 | `golara.languageServer.enable` | start `golara lsp` (default on) |
 | `golara.genViewsOnSave` | run `golara gen views` when a template is saved (default on) |
 | `golara.serve.port` | the port of Serve (watch); 0: the application's own |
+| `golara.dock` | `auto`: use golara dock for an application that has it (default); `off`: never |
 
 ## Trust and privacy
 

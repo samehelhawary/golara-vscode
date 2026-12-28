@@ -205,6 +205,38 @@ function tests() {
       assert.ok(fs.existsSync(marker), 'migrate ran in the app root')
     })
 
+    test('golara dock: application commands and the test task run in the app container', async () => {
+      const golara = vscode.workspace.getConfiguration('golara').get('path')
+      const ext = await api()
+      assert.deepEqual(await ext.appCommandLine(app, ['migrate']), { command: 'go', args: ['run', './cmd/app', 'migrate'] })
+      const compose = path.join(app, 'compose.yaml')
+      fs.writeFileSync(compose, '# The Docker development environment of app, written by\n# "golara dock:install".\nservices:\n  app:\n    build:\n      context: ./docker/dev\n')
+      try {
+        assert.deepEqual(await ext.appCommandLine(app, ['migrate', '--force']), { command: golara, args: ['dock', 'app', 'migrate', '--force'] })
+        const tasks = await vscode.tasks.fetchTasks({ type: 'golara' })
+        const t = tasks.find((x) => x.definition.task === 'test')
+        assert.ok(t, 'a test task')
+        assert.equal(t.execution.process, golara)
+        assert.deepEqual(t.execution.args, ['dock', 'test'])
+        // The containers are not running: a save still generates the views here.
+        const { doc, editor } = await open('ideas/index.katana.html')
+        await editor.edit((e) => e.insert(new vscode.Position(0, 0), '<p>dock</p>\n'))
+        await doc.save()
+        await new Promise((r) => setTimeout(r, 500))
+        await ext.genOnSave()
+        await editor.edit((e) => e.delete(new vscode.Range(0, 0, 1, 0)))
+        await doc.save()
+        await new Promise((r) => setTimeout(r, 500))
+        await ext.genOnSave()
+        // golara.dock off: back on this machine.
+        await vscode.workspace.getConfiguration('golara').update('dock', 'off', vscode.ConfigurationTarget.Global)
+        assert.deepEqual(await ext.appCommandLine(app, ['migrate']), { command: 'go', args: ['run', './cmd/app', 'migrate'] })
+      } finally {
+        await vscode.workspace.getConfiguration('golara').update('dock', undefined, vscode.ConfigurationTarget.Global)
+        fs.rmSync(compose, { force: true })
+      }
+    })
+
     // Last: its dialog is left open.
     test('Fresh Migrate asks first, and runs nothing without an answer', async () => {
       let started = false

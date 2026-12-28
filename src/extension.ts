@@ -2,7 +2,7 @@
 // Go files, and adds Golara's commands, serve, tasks and a Routes view.
 import * as vscode from 'vscode'
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node'
-import { golaraBinary, runGolara, golaraApps, isInside, runInOutput } from './project'
+import { golaraBinary, runGolara, golaraApps, isInside, runInOutput, usesDock, dockRunning, appCommandLine } from './project'
 import { make, gen, appCommand, MakeArgs } from './commands'
 import { registerServe, serveState } from './serve'
 import { registerRoutesView, RoutesView } from './routesView'
@@ -19,6 +19,7 @@ export interface Api {
   routesView: RoutesView
   genOnSave: () => Promise<void>
   docs: typeof docs
+  appCommandLine: typeof appCommandLine
 }
 
 let apps: Promise<string[]> | undefined
@@ -69,7 +70,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
   const routesView = registerRoutesView(context, () => client, workspaceApps)
   void workspaceApps()
   await start(context)
-  return { serveState, routesView, genOnSave: () => pendingGen ?? Promise.resolve(), docs }
+  return { serveState, routesView, genOnSave: () => pendingGen ?? Promise.resolve(), docs, appCommandLine }
 }
 
 let genTimer: NodeJS.Timeout | undefined
@@ -79,8 +80,9 @@ const genRoots = new Set<string>()
 
 /**
  * Runs golara gen views in the template's application after a save,
- * unless golara serve --watch runs there (it regenerates them itself)
- * or golara.genViewsOnSave is off.
+ * unless golara serve --watch runs there (it regenerates them itself):
+ * from Golara: Serve, or in golara dock's running app container. Or
+ * golara.genViewsOnSave is off.
  */
 function scheduleGen(file: string): void {
   if (!vscode.workspace.getConfiguration('golara').get<boolean>('genViewsOnSave', true)) return
@@ -93,6 +95,10 @@ function scheduleGen(file: string): void {
       if (!root) return
       const serving = serveState()
       if (serving.running && serving.root === root) return
+      if (vscode.workspace.isTrusted && (await usesDock(root)) && (await dockRunning(root))) {
+        vscode.window.setStatusBarMessage('$(check) golara dock regenerates the views', 2000)
+        return
+      }
       if (genRoots.has(root)) return
       genRoots.add(root)
       try {

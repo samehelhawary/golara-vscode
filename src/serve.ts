@@ -1,14 +1,16 @@
-// golara serve --watch in a terminal of its own, a status bar item
-// that shows it, and the golara task type.
+// golara serve --watch in a terminal of its own (or golara dock up -d
+// for an application in golara dock), a status bar item that shows
+// it, and the golara task type.
 import * as vscode from 'vscode'
 import { spawn, execFile, ChildProcess } from 'node:child_process'
 import path from 'node:path'
-import { golaraBinary, pickApp, requireTrust } from './project'
+import { golaraBinary, pickApp, requireTrust, golaraApps, usesDock, dockUrl, dockRunning } from './project'
 
 export interface ServeState {
   running: boolean
   root?: string
   url?: string
+  dock?: boolean // served by golara dock's app container
 }
 
 const changed = new vscode.EventEmitter<ServeState>()
@@ -26,7 +28,12 @@ function setState(s: ServeState): void {
   void vscode.commands.executeCommand('setContext', 'golara.serving', s.running)
   if (s.running) {
     item.text = s.url ? `$(radio-tower) ${s.url.replace(/^https?:\/\//, '')}` : '$(sync~spin) Golara: building'
-    item.tooltip = s.url ? `Golara is serving ${path.basename(s.root ?? '')} on ${s.url} (click to open; stop from the command palette)` : 'golara serve --watch is building the application'
+    const by = s.dock ? 'golara dock' : 'Golara'
+    item.tooltip = s.url
+      ? `${by} is serving ${path.basename(s.root ?? '')} on ${s.url} (click to open; stop from the command palette${s.dock ? ': golara dock stop' : ''})`
+      : s.dock
+        ? 'golara dock up -d is starting the containers'
+        : 'golara serve --watch is building the application'
     item.command = s.url ? { command: 'vscode.open', title: 'Open', arguments: [vscode.Uri.parse(s.url)] } : undefined
   } else {
     item.text = '$(play) Serve'
@@ -132,26 +139,63 @@ export async function serve(): Promise<void> {
   if (!requireTrust('Serving')) return
   const root = await pickApp()
   if (!root) return
+  if (await usesDock(root)) return dockUp(root)
   execution = await vscode.tasks.executeTask(serveTask(root))
+}
+
+/** Runs golara dock args in a task of its own; resolves with its exit code. */
+async function dockTask(root: string, args: string[]): Promise<number> {
+  const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(root)) ?? vscode.TaskScope.Workspace
+  const task = new vscode.Task({ type: 'golara', task: `dock ${args[0]}` }, folder, `dock ${args.join(' ')}`, 'golara', new vscode.ProcessExecution(golaraBinary(), ['dock', ...args], { cwd: root }))
+  task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true, focus: false }
+  const run = await vscode.tasks.executeTask(task)
+  return new Promise((resolve) => {
+    const done = vscode.tasks.onDidEndTaskProcess((e) => {
+      if (e.execution !== run) return
+      done.dispose()
+      resolve(e.exitCode ?? -1)
+    })
+  })
+}
+
+/**
+ * Serve for an application in golara dock: golara dock up -d starts its
+ * containers, whose app service already runs golara serve --watch.
+ */
+async function dockUp(root: string): Promise<void> {
+  setState({ running: true, root, dock: true })
+  const code = await dockTask(root, ['up', '-d'])
+  if (code === 0) setState({ running: true, root, dock: true, url: await dockUrl(root) })
+  else {
+    setState({ running: false })
+    void vscode.window.showErrorMessage('golara dock up -d failed: see its terminal.')
+  }
 }
 
 /** Golara: Stop Serving. */
 export async function stopServe(): Promise<void> {
+  if (state.dock && state.root) {
+    const root = state.root
+    const code = await dockTask(root, ['stop'])
+    if (code === 0) setState({ running: false })
+    return
+  }
   const run = vscode.tasks.taskExecutions.find((e) => e.task.definition.type === 'golara' && e.task.definition.task === 'serve')
   ;(run ?? execution)?.terminate()
   execution = undefined
 }
 
-/** The golara task type: serve, test and gen views. */
-function provideTasks(apps: string[]): vscode.Task[] {
+/** The golara task type: serve, test and gen views (test runs in the container with golara dock). */
+async function provideTasks(apps: string[]): Promise<vscode.Task[]> {
   const tasks: vscode.Task[] = []
   for (const root of apps) {
+    const dock = await usesDock(root)
     const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(root)) ?? vscode.TaskScope.Workspace
     const name = (n: string) => (apps.length > 1 ? `${n} (${path.basename(root)})` : n)
     const s = serveTask(root)
     s.name = name('serve')
     tasks.push(s)
-    const test = new vscode.Task({ type: 'golara', task: 'test' }, folder, name('test'), 'golara', new vscode.ProcessExecution('go', ['test', './...'], { cwd: root }), '$go')
+    const test = new vscode.Task({ type: 'golara', task: 'test' }, folder, name('test'), 'golara', dock ? new vscode.ProcessExecution(golaraBinary(), ['dock', 'test'], { cwd: root }) : new vscode.ProcessExecution('go', ['test', './...'], { cwd: root }), '$go')
     test.group = vscode.TaskGroup.Test
     tasks.push(test)
     const views = new vscode.Task({ type: 'golara', task: 'gen views' }, folder, name('gen views'), 'golara', new vscode.ProcessExecution(golaraBinary(), ['gen', 'views'], { cwd: root }))
@@ -170,6 +214,7 @@ export function registerServe(context: vscode.ExtensionContext, apps: () => Prom
     else item.hide()
   }
   void showItem()
+  void findRunningDock()
   context.subscriptions.push(
     item,
     changed,
@@ -182,10 +227,19 @@ export function registerServe(context: vscode.ExtensionContext, apps: () => Prom
         const roots = await apps()
         if (roots.length === 0) return undefined
         const def = task.definition as { task?: string }
-        const t = provideTasks([roots[0]]).find((x) => x.definition.task === def.task)
+        const t = (await provideTasks([roots[0]])).find((x) => x.definition.task === def.task)
         if (!t) return undefined
         return new vscode.Task(task.definition, task.scope ?? vscode.TaskScope.Workspace, task.name, 'golara', t.execution, t.problemMatchers)
       },
     }),
   )
+}
+
+/** At start, shows an application whose golara dock containers already run. */
+async function findRunningDock(): Promise<void> {
+  if (!vscode.workspace.isTrusted) return
+  for (const root of await golaraApps()) {
+    if (state.running) return
+    if ((await usesDock(root)) && (await dockRunning(root))) setState({ running: true, root, dock: true, url: await dockUrl(root) })
+  }
 }

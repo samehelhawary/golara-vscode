@@ -1,7 +1,7 @@
 // The Golara: … commands of the palette: make:*, gen and the
 // application's console commands.
 import * as vscode from 'vscode'
-import { runGolara, runInOutput, pickApp, requireTrust } from './project'
+import { runGolara, runInOutput, pickApp, requireTrust, appCommandLine, usesDock } from './project'
 import { parseUsage, parseMakeCommands, createdFiles, MakeCommand, Usage } from './parse'
 
 let makeCommands: MakeCommand[] | undefined
@@ -128,18 +128,21 @@ const appCommands = [
 
 /**
  * Golara: Run App Command… runs go run ./cmd/app <command> in a
- * terminal, so a command that asks something can be answered.
+ * terminal, so a command that asks something can be answered. With
+ * golara dock it runs golara dock app <command>, in the app container,
+ * where the database and the other services resolve.
  */
 export async function appCommand(command?: string): Promise<void> {
   if (!requireTrust('An application command')) return
   const root = await pickApp()
   if (!root) return
   if (!command) {
-    const pick = await vscode.window.showQuickPick(appCommands, { placeHolder: 'go run ./cmd/app …', matchOnDetail: true })
+    const how = (await usesDock(root)) ? 'golara dock app …' : 'go run ./cmd/app …'
+    const pick = await vscode.window.showQuickPick(appCommands, { placeHolder: how, matchOnDetail: true })
     if (!pick) return
     command = pick.label
     if (command === 'Other…') {
-      command = await vscode.window.showInputBox({ prompt: 'go run ./cmd/app …', placeHolder: 'queue:work --once' })
+      command = await vscode.window.showInputBox({ prompt: how, placeHolder: 'queue:work --once' })
       if (!command?.trim()) return
     }
   }
@@ -153,12 +156,13 @@ export async function appCommand(command?: string): Promise<void> {
     )
     if (ok !== yes) return
   }
+  const line = await appCommandLine(root, args)
   const task = new vscode.Task(
     { type: 'golara', task: 'app', args },
     vscode.TaskScope.Workspace,
     args.join(' '),
     'golara',
-    new vscode.ProcessExecution('go', ['run', './cmd/app', ...args], { cwd: root }),
+    new vscode.ProcessExecution(line.command, line.args, { cwd: root }),
   )
   task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true }
   await vscode.tasks.executeTask(task)
