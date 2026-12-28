@@ -4,6 +4,8 @@
 
 - golara dock: for an application whose `compose.yaml` was written by `golara dock:install`, Migrate, Fresh Migrate and Run App Command… run `golara dock app …`, the test task runs `golara dock test`, Serve (watch) runs `golara dock up -d` and Stop Serving `golara dock stop`, with the dock's address (`APP_PORT` in `.env`) in the status bar. Gen on save is left to the container's watcher while it runs, so a save no longer rebuilds the application twice. Before, the application's commands ran on this machine, where `DB_HOST=mysql` does not resolve.
 - The `golara.dock` setting: `auto` (default) or `off`.
+- Application commands and the golara dock tasks run as shell tasks, so the terminal shows the command as typed (`golara dock app migrate`) instead of the program's full path, which has the user's name in it.
+- Containers already running are found again when the workspace is trusted after VS Code started.
 
 ## 0.1.0 — 2026-12-27
 

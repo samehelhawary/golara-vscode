@@ -132,6 +132,16 @@ export async function dockRunning(root: string): Promise<boolean> {
   }
 }
 
+/**
+ * A task execution that runs command with args through the shell, so the
+ * terminal shows the command as typed (golara dock app migrate), not
+ * the resolved path of the program, which has the user's name in it.
+ */
+export function commandExecution(command: string, args: string[], cwd: string): vscode.ShellExecution {
+  // Plain strings: VS Code quotes only a value that needs it (a space).
+  return new vscode.ShellExecution(command, args, { cwd })
+}
+
 /** The command line of an application command: in the app container with golara dock, else go run. */
 export async function appCommandLine(root: string, args: string[]): Promise<{ command: string; args: string[] }> {
   if (await usesDock(root)) return { command: golaraBinary(), args: ['dock', 'app', ...args] }

@@ -1,7 +1,7 @@
 // The Golara: … commands of the palette: make:*, gen and the
 // application's console commands.
 import * as vscode from 'vscode'
-import { runGolara, runInOutput, pickApp, requireTrust, appCommandLine, usesDock } from './project'
+import { runGolara, runInOutput, pickApp, requireTrust, appCommandLine, usesDock, commandExecution } from './project'
 import { parseUsage, parseMakeCommands, createdFiles, MakeCommand, Usage } from './parse'
 
 let makeCommands: MakeCommand[] | undefined
@@ -162,7 +162,7 @@ export async function appCommand(command?: string): Promise<void> {
     vscode.TaskScope.Workspace,
     args.join(' '),
     'golara',
-    new vscode.ProcessExecution(line.command, line.args, { cwd: root }),
+    commandExecution(line.command, line.args, root),
   )
   task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true }
   await vscode.tasks.executeTask(task)

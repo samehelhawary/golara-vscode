@@ -4,7 +4,7 @@
 import * as vscode from 'vscode'
 import { spawn, execFile, ChildProcess } from 'node:child_process'
 import path from 'node:path'
-import { golaraBinary, pickApp, requireTrust, golaraApps, usesDock, dockUrl, dockRunning } from './project'
+import { golaraBinary, pickApp, requireTrust, golaraApps, usesDock, dockUrl, dockRunning, commandExecution } from './project'
 
 export interface ServeState {
   running: boolean
@@ -146,7 +146,7 @@ export async function serve(): Promise<void> {
 /** Runs golara dock args in a task of its own; resolves with its exit code. */
 async function dockTask(root: string, args: string[]): Promise<number> {
   const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(root)) ?? vscode.TaskScope.Workspace
-  const task = new vscode.Task({ type: 'golara', task: `dock ${args[0]}` }, folder, `dock ${args.join(' ')}`, 'golara', new vscode.ProcessExecution(golaraBinary(), ['dock', ...args], { cwd: root }))
+  const task = new vscode.Task({ type: 'golara', task: `dock ${args[0]}` }, folder, `dock ${args.join(' ')}`, 'golara', commandExecution(golaraBinary(), ['dock', ...args], root))
   task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true, focus: false }
   const run = await vscode.tasks.executeTask(task)
   return new Promise((resolve) => {
@@ -195,7 +195,7 @@ async function provideTasks(apps: string[]): Promise<vscode.Task[]> {
     const s = serveTask(root)
     s.name = name('serve')
     tasks.push(s)
-    const test = new vscode.Task({ type: 'golara', task: 'test' }, folder, name('test'), 'golara', dock ? new vscode.ProcessExecution(golaraBinary(), ['dock', 'test'], { cwd: root }) : new vscode.ProcessExecution('go', ['test', './...'], { cwd: root }), '$go')
+    const test = new vscode.Task({ type: 'golara', task: 'test' }, folder, name('test'), 'golara', dock ? commandExecution(golaraBinary(), ['dock', 'test'], root) : new vscode.ProcessExecution('go', ['test', './...'], { cwd: root }), '$go')
     test.group = vscode.TaskGroup.Test
     tasks.push(test)
     const views = new vscode.Task({ type: 'golara', task: 'gen views' }, folder, name('gen views'), 'golara', new vscode.ProcessExecution(golaraBinary(), ['gen', 'views'], { cwd: root }))
@@ -220,6 +220,8 @@ export function registerServe(context: vscode.ExtensionContext, apps: () => Prom
     changed,
     vscode.workspace.onDidChangeWorkspaceFolders(showItem),
     vscode.commands.registerCommand('golara.serve', serve),
+    // Trust granted after the start: look for running containers then.
+    vscode.workspace.onDidGrantWorkspaceTrust(() => void findRunningDock()),
     vscode.commands.registerCommand('golara.stopServe', stopServe),
     vscode.tasks.registerTaskProvider('golara', {
       provideTasks: async () => provideTasks(await apps()),

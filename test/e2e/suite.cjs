@@ -216,8 +216,10 @@ function tests() {
         const tasks = await vscode.tasks.fetchTasks({ type: 'golara' })
         const t = tasks.find((x) => x.definition.task === 'test')
         assert.ok(t, 'a test task')
-        assert.equal(t.execution.process, golara)
-        assert.deepEqual(t.execution.args, ['dock', 'test'])
+        // A shell task: the terminal shows golara dock test, not the program's full path.
+        const value = (x) => (typeof x === 'string' ? x : x.value)
+        assert.equal(value(t.execution.command), golara)
+        assert.deepEqual(t.execution.args.map(value), ['dock', 'test'])
         // The containers are not running: a save still generates the views here.
         const { doc, editor } = await open('ideas/index.katana.html')
         await editor.edit((e) => e.insert(new vscode.Position(0, 0), '<p>dock</p>\n'))
