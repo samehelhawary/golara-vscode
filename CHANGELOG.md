@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-28
+
+- The Golara Routes view lists the routes as soon as the workspace is trusted. Before, it kept saying "Trust the workspace to list routes." until you clicked its refresh button.
+
 ## 0.2.0 — 2026-12-28
 
 - golara dock: for an application whose `compose.yaml` was written by `golara dock:install`, Migrate, Fresh Migrate and Run App Command… run `golara dock app …`, the test task runs `golara dock test`, Serve (watch) runs `golara dock up -d` and Stop Serving `golara dock stop`, with the dock's address (`APP_PORT` in `.env`) in the status bar. Gen on save is left to the container's watcher while it runs, so a save no longer rebuilds the application twice. Before, the application's commands ran on this machine, where `DB_HOST=mysql` does not resolve.

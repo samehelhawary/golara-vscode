@@ -34,6 +34,7 @@ function workspaceApps(): Promise<string[]> {
 
 export async function activate(context: vscode.ExtensionContext): Promise<Api> {
   output = vscode.window.createOutputChannel('Golara')
+  const routesView = registerRoutesView(context, () => client, workspaceApps)
   context.subscriptions.push(
     output,
     vscode.commands.registerCommand('golara.restartLanguageServer', async () => {
@@ -54,9 +55,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
       if (doc.languageId === 'katana') scheduleGen(doc.uri.fsPath)
     }),
     // Trust lets the server run the application (to list its routes).
+    // The Routes view asked for trust until now: list the routes with the new server.
     vscode.workspace.onDidGrantWorkspaceTrust(async () => {
       await stop()
       await start(context)
+      await routesView.refresh()
     }),
     vscode.workspace.onDidChangeConfiguration(async (e) => {
       if (e.affectsConfiguration('golara.path') || e.affectsConfiguration('golara.languageServer.enable')) {
@@ -67,7 +70,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
   )
   registerServe(context, workspaceApps)
   registerDocs(context)
-  const routesView = registerRoutesView(context, () => client, workspaceApps)
   void workspaceApps()
   await start(context)
   return { serveState, routesView, genOnSave: () => pendingGen ?? Promise.resolve(), docs, appCommandLine }
