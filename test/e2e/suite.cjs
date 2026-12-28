@@ -240,6 +240,21 @@ function tests() {
     })
 
     // Last: its dialog is left open.
+    test('Generate models runs in the package with //golara:model, not the app root', async () => {
+      const models = path.join(app, 'app', 'models')
+      const note = path.join(models, 'note.go')
+      const out = path.join(models, 'zz_generated_models.go')
+      fs.writeFileSync(note, 'package models\n\nimport "github.com/samehelhawary/golara-framework/database/strata"\n\n//golara:model notimestamps\ntype Note struct {\n\tstrata.Model\n\tID    int64  `db:"id"`\n\tTitle string `db:"title"`\n}\n')
+      try {
+        assert.equal(await vscode.commands.executeCommand('golara.gen', 'models'), true)
+        assert.ok(fs.existsSync(out), 'no zz_generated_models.go in app/models')
+        assert.ok(!fs.existsSync(path.join(app, 'zz_generated_models.go')), 'generated at the app root')
+      } finally {
+        fs.rmSync(note, { force: true })
+        fs.rmSync(out, { force: true })
+      }
+    })
+
     test('Fresh Migrate asks first, and runs nothing without an answer', async () => {
       let started = false
       const sub = vscode.tasks.onDidStartTask(() => (started = true))

@@ -155,3 +155,20 @@ export function dockAppPort(env: string): number {
 export function serviceNames(out: string): string[] {
   return out.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
 }
+
+/**
+ * The marker a golara gen command that works on one package looks for, or
+ * undefined for the commands that find their own folder (views, events,
+ * policies, schemas).
+ */
+export function genMarker(what: string): RegExp | undefined {
+  switch (what) {
+    case 'models':
+      return /^\s*\/\/golara:model\b/m
+    case 'di':
+      return /^\s*\/\/golara:(inject|bind|singleton|scoped)\b/m
+    case 'rules':
+      return /`[^`]*\b(validate|each):"/
+  }
+  return undefined
+}

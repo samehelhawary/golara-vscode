@@ -2,7 +2,8 @@
 // application's console commands.
 import * as vscode from 'vscode'
 import { runGolara, runInOutput, pickApp, requireTrust, appCommandLine, usesDock, commandExecution } from './project'
-import { parseUsage, parseMakeCommands, createdFiles, MakeCommand, Usage } from './parse'
+import * as path from 'path'
+import { parseUsage, parseMakeCommands, createdFiles, genMarker, MakeCommand, Usage } from './parse'
 
 let makeCommands: MakeCommand[] | undefined
 
@@ -104,14 +105,40 @@ export async function gen(output: vscode.OutputChannel, what?: string): Promise<
     if (!pick) return false
     what = pick.label
   }
-  const { code } = await runInOutput(output, ['gen', what], root)
-  if (code !== 0) {
-    output.show(true)
-    void vscode.window.showErrorMessage(`golara gen ${what} failed: see the Golara output.`)
+  // models, di and rules work on one package, the current folder by
+  // default: run them in each folder of the app that has their marker.
+  const marker = genMarker(what)
+  const dirs = marker ? await markedPackages(root, marker) : ['']
+  if (dirs.length === 0) {
+    void vscode.window.showWarningMessage(`golara gen ${what}: no Go package in this application needs it.`)
     return false
+  }
+  for (const dir of dirs) {
+    const { code } = await runInOutput(output, dir ? ['gen', what, dir] : ['gen', what], root)
+    if (code !== 0) {
+      output.show(true)
+      void vscode.window.showErrorMessage(`golara gen ${what} failed: see the Golara output.`)
+      return false
+    }
   }
   vscode.window.setStatusBarMessage(`golara gen ${what}: done`, 3000)
   return true
+}
+
+/** The folders of root, as ./relative paths, with a Go file matching marker. */
+async function markedPackages(root: string, marker: RegExp): Promise<string[]> {
+  const files = await vscode.workspace.findFiles(
+    new vscode.RelativePattern(root, '**/*.go'),
+    '{**/vendor/**,**/node_modules/**,**/zz_*.go,**/*_test.go}',
+  )
+  const dirs = new Set<string>()
+  for (const f of files) {
+    const dir = path.dirname(f.fsPath)
+    if (dirs.has(dir)) continue
+    const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(f))
+    if (marker.test(text)) dirs.add(dir)
+  }
+  return [...dirs].map((d) => './' + path.relative(root, d).split(path.sep).join('/')).map((d) => (d === './' ? '.' : d)).sort()
 }
 
 const appCommands = [

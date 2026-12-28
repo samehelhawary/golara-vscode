@@ -6,6 +6,7 @@
 - The `golara.dock` setting: `auto` (default) or `off`.
 - Application commands and the golara dock tasks run as shell tasks, so the terminal shows the command as typed (`golara dock app migrate`) instead of the program's full path, which has the user's name in it.
 - Containers already running are found again when the workspace is trusted after VS Code started.
+- Generate… → models, di and rules run in each package that needs them (the folders with a `//golara:model` struct, a `//golara:inject`, `bind`, `singleton` or `scoped` mark, or `validate`/`each` tags), as `golara gen models ./app/models`. Before, they ran at the application root and failed with "no Go files in .".
 
 ## 0.1.0 — 2026-12-27
 
