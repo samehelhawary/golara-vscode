@@ -112,6 +112,35 @@ function tests() {
       assert.ok(routes.some((r) => !r.name && r.uri === '/ideas'), 'an unnamed route')
     })
 
+    test('routes/web.go changed on disk, not in the editor: the Routes view and go to definition follow it', async () => {
+      const { routesView } = await api()
+      const web = path.join(app, 'routes', 'web.go')
+      const before = fs.readFileSync(web, 'utf8')
+      const page = path.join(views, 'route-home.katana.html')
+      fs.writeFileSync(page, '<a href="{{ route("home") }}">home</a>\n')
+      try {
+        await routesView.refresh()
+        assert.equal(routesView.routes(app).find((r) => r.name === 'home').line, 4)
+        const doc = await vscode.workspace.openTextDocument(page)
+        await vscode.window.showTextDocument(doc)
+        const definition = async () => {
+          const locs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, new vscode.Position(0, 22))
+          const loc = locs && locs[0]
+          return loc ? (loc.range || loc.targetRange).start.line + 1 : 0
+        }
+        await until('the definition on line 4', async () => (await definition()) === 4)
+        // Two routes above it, written by another program: no save in the editor.
+        fs.writeFileSync(web, before.replace('func Web() {\n', 'func Web() {\n\t// r.Get("/a", h)\n\t// r.Get("/b", h)\n'))
+        await until('the Routes view on line 6', async () => routesView.routes(app)?.find((r) => r.name === 'home')?.line === 6)
+        await until('the definition on line 6', async () => (await definition()) === 6)
+      } finally {
+        fs.writeFileSync(web, before)
+        await vscode.commands.executeCommand('workbench.action.closeActiveEditor')
+        fs.rmSync(page, { force: true })
+        await routesView.refresh()
+      }
+    })
+
     test('make:view creates the template and opens it; saving it generates its Go', async () => {
       const files = await vscode.commands.executeCommand('golara.make', { command: 'make:view', name: 'greeting', options: [] })
       const file = path.join(views, 'greeting.katana.html')

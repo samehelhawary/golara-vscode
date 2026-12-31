@@ -153,7 +153,18 @@ function methodIcon(method: string): string {
 export function registerRoutesView(context: vscode.ExtensionContext, client: () => LanguageClient | undefined, apps: () => Promise<string[]>): RoutesView {
   const view = new RoutesView(client, apps)
   let timer: NodeJS.Timeout | undefined
+  const later = (): void => {
+    clearTimeout(timer)
+    timer = setTimeout(() => void view.refresh(), 500)
+  }
+  // A Go file under routes/ changed on disk, maybe outside the editor
+  // (a git checkout, a script): the lines of its routes may have moved.
+  const routesFiles = vscode.workspace.createFileSystemWatcher('**/routes/*.go')
+  routesFiles.onDidChange(later)
+  routesFiles.onDidCreate(later)
+  routesFiles.onDidDelete(later)
   context.subscriptions.push(
+    routesFiles,
     vscode.window.createTreeView('golara.routes', { treeDataProvider: view, showCollapseAll: true }),
     vscode.commands.registerCommand('golara.refreshRoutes', () => view.refresh()),
     vscode.commands.registerCommand('golara.copyRouteName', (node: { route?: RouteRow }) => {
@@ -161,9 +172,7 @@ export function registerRoutesView(context: vscode.ExtensionContext, client: () 
     }),
     // A saved Go file under routes/ may change them.
     vscode.workspace.onDidSaveTextDocument((doc) => {
-      if (!/[\\/]routes[\\/][^\\/]+\.go$/.test(doc.uri.fsPath)) return
-      clearTimeout(timer)
-      timer = setTimeout(() => void view.refresh(), 500)
+      if (/[\\/]routes[\\/][^\\/]+\.go$/.test(doc.uri.fsPath)) later()
     }),
     { dispose: () => clearTimeout(timer) },
   )

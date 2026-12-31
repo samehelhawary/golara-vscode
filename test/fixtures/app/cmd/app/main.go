@@ -13,9 +13,18 @@ import (
 func main() {
 	args := os.Args[1:]
 	if len(args) > 0 && args[0] == "route:list" {
-		fmt.Println(`[{"domain":null,"method":"GET|HEAD","uri":"/","name":"home","action":"Closure","definition":"routes/web.go:4"},` +
-			`{"domain":null,"method":"GET|HEAD","uri":"/profile","name":"profile.edit","action":"ProfileController.Edit","definition":"routes/web.go:4"},` +
-			`{"domain":null,"method":"POST","uri":"/ideas","name":null,"action":"IdeaController.Store","definition":"routes/web.go:4"}]`)
+		// Every route is declared on the line of routes/web.go naming
+		// "home", as route:list reads it from the program it built.
+		line := 4
+		if src, err := os.ReadFile("routes/web.go"); err == nil {
+			if i := strings.Index(string(src), `"home"`); i >= 0 {
+				line = 1 + strings.Count(string(src[:i]), "\n")
+			}
+		}
+		def := fmt.Sprintf("routes/web.go:%d", line)
+		fmt.Println(`[{"domain":null,"method":"GET|HEAD","uri":"/","name":"home","action":"Closure","definition":"` + def + `"},` +
+			`{"domain":null,"method":"GET|HEAD","uri":"/profile","name":"profile.edit","action":"ProfileController.Edit","definition":"` + def + `"},` +
+			`{"domain":null,"method":"POST","uri":"/ideas","name":null,"action":"IdeaController.Store","definition":"` + def + `"}]`)
 		return
 	}
 	// migrate and migrate:fresh leave a file in the app root, for the tests

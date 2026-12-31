@@ -144,6 +144,9 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     ],
     // The server runs the application only in a trusted workspace.
     initializationOptions: { runApp: vscode.workspace.isTrusted },
+    // Go files changed on disk, also outside the editor (a git checkout,
+    // a script): the server reloads the routes and the types they change.
+    synchronize: { fileEvents: watcher('**/{*.go,go.mod}', context) },
     outputChannel: output,
   }
   client = new LanguageClient('golara', 'Golara', serverOptions, clientOptions)
@@ -155,6 +158,13 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     output.appendLine(`Could not start ${bin} lsp: ${(err as Error).message}`)
     client = undefined
   }
+}
+
+/** A watcher of the workspace files matching glob, disposed with the extension. */
+function watcher(glob: string, context: vscode.ExtensionContext): vscode.FileSystemWatcher {
+  const w = vscode.workspace.createFileSystemWatcher(glob)
+  context.subscriptions.push(w)
+  return w
 }
 
 /** Opens the zz_*.katana.go golara gen views wrote for the template. */
