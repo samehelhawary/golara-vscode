@@ -2,7 +2,7 @@
   "name": "golara",
   "displayName": "Golara",
   "description": "Katana templates and tools for Golara, the Go web framework modelled on Laravel.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "samehelhawary",
   "license": "MIT",
   "repository": {

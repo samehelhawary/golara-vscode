@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-31
+
+- When `routes/web.go` (or another file under `routes/`) changes on disk without a save in the editor, after a git checkout, a script or another editor, the Golara Routes view now lists the new lines of its routes. Before, it kept the old ones until you clicked its refresh button.
+- The language server is told about changed Go files and `go.mod`, so it lists the routes again and forgets types that may be out of date. With Golara v1.7.35 or later, go to definition of a route name also follows such a change; before, it went to the line the route had before, until the language server restarted.
+
 ## 0.2.1 — 2026-12-28
 
 - The Golara Routes view lists the routes as soon as the workspace is trusted. Before, it kept saying "Trust the workspace to list routes." until you clicked its refresh button.
